@@ -130,3 +130,11 @@ C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\obj\Debug\net8.0\refint\Auth.AP
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\obj\Debug\net8.0\Auth.API.pdb
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\obj\Debug\net8.0\Auth.API.genruntimeconfig.cache
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\obj\Debug\net8.0\ref\Auth.API.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Services\Google\google-service-account.json
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Google.Apis.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Google.Apis.Auth.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Google.Apis.Core.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Google.Apis.Drive.v3.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Newtonsoft.Json.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\System.Management.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\runtimes\win\lib\net7.0\System.Management.dll

@@ -12,22 +12,24 @@
                 <!-- Avatar -->
                 <div class="relative">
                     <div class="w-32 h-32 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-5xl font-bold text-white overflow-hidden">
-                        @if (!string.IsNullOrEmpty(Model.Profile?.Username))
+                        @if (!string.IsNullOrEmpty(Model.Profile?.Avatar))
+                        {
+                            <img src="@Model.Profile.Avatar" class="w-full h-full object-cover" id="avatarImage" />
+                        }
+                        else if (!string.IsNullOrEmpty(Model.Profile?.Username))
                         {
                             <span>@Model.Profile.Username[0].ToString().ToUpper()</span>
                         }
-                        else
-                        {
-                            <span>?</span>
-                        }
                     </div>
-                    <button type="button" class="absolute bottom-0 right-0 p-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition" title="Change avatar">
+
+                    <input type="file" id="avatarInput" accept="image/*" class="hidden" />
+
+                    <button type="button" id="changeAvatarBtn" class="absolute bottom-0 right-0 p-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition" title="Change avatar">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
                     </button>
                 </div>
-
                 <!-- User Info -->
                 <div class="flex-1">
                     <h1 class="text-3xl font-semibold text-gray-900 mb-1">

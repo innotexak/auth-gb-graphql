@@ -137,6 +137,51 @@ public class ProfileModel : PageModel
     }
 
 
+    //avatar 
+    public async Task<IActionResult> OnPostUploadAvatarAsync(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return new JsonResult(new { message = "No file selected" }) { StatusCode = 400 };
+
+        var client = _authHelpers.GetAuthenticatedClient();
+
+        // 1. ADD THE PREFLIGHT HEADER HERE
+        if (!client.DefaultRequestHeaders.Contains("GraphQL-Preflight"))
+        {
+            client.DefaultRequestHeaders.Add("GraphQL-Preflight", "1");
+        }
+
+        using var content = new MultipartFormDataContent();
+
+        var operations = JsonSerializer.Serialize(new
+        {
+            query = "mutation UploadAvatar($File: Upload!) { upload(file: $File) { message statusCode } }",
+            variables = new { File = (string?)null }
+        });
+
+        var map = JsonSerializer.Serialize(new
+        {
+            file0 = new[] { "variables.File" }
+        });
+
+        content.Add(new StringContent(operations), "operations");
+        content.Add(new StringContent(map), "map");
+
+        var fileStream = file.OpenReadStream();
+        var fileContent = new StreamContent(fileStream);
+        fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
+        content.Add(fileContent, "file0", file.FileName);
+
+        var response = await client.PostAsync("/graphql", content);
+        var resultString = await response.Content.ReadAsStringAsync();
+
+        return new ContentResult
+        {
+            Content = resultString,
+            ContentType = "application/json",
+            StatusCode = (int)response.StatusCode
+        };
+    }
     //Logout user by clearing the auth cookie
     public IActionResult OnPostLogoutAsync()
     {

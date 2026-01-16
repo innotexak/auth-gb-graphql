@@ -2,6 +2,7 @@
     constructor() {
         this.bindUpdateUser();
         this.bindDeleteUser();
+        this.bindAvatarUpload();
     }
 
     bindDeleteUser() {
@@ -30,6 +31,57 @@
                 .catch(() => alert('Something went wrong'));
         });
     }
+
+
+    bindAvatarUpload() {
+        const changeBtn = document.getElementById('changeAvatarBtn');
+        const input = document.getElementById('avatarInput');
+
+        changeBtn?.addEventListener('click', () => input.click());
+
+        input?.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Show a "Loading" state on the avatar
+            changeBtn.disabled = true;
+            changeBtn.innerHTML = '...';
+
+            try {
+                const response = await fetch('?handler=UploadAvatar', {
+                    method: 'POST',
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value,
+                        'GraphQL-Preflight': '1'
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                // GraphQL returns nested data: data.upload.statusCode
+                const status = result?.data?.upload?.statusCode;
+
+                if (response.ok && status === 200) {
+                    alert('Avatar updated successfully!');
+                    window.location.reload();
+                } else {
+                    console.log("upload errorr", err)
+                    alert(result?.errors ? result.errors[0].message : "Upload failed.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("An error occurred during upload.");
+            } finally {
+                changeBtn.disabled = false;
+                changeBtn.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>';
+            }
+        });
+    }
+
 
     bindUpdateUser() {
         const editProfileBtn = document.getElementById('editProfileBtn');

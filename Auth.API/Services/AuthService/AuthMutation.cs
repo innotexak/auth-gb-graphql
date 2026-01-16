@@ -1,4 +1,7 @@
+using Auth.API.Services.Google;
+using Google.Apis.Drive.v3;
 using HotChocolate.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace Auth.API.Services.AuthService
@@ -111,7 +114,7 @@ namespace Auth.API.Services.AuthService
             }
 
             Guid userId = Guid.Parse(currentUserId);
-            System.Diagnostics.Debug.WriteLine(input);
+
             return await authDatasource.UpdateUserDetails(input, userId);
         }
 
@@ -131,6 +134,37 @@ namespace Auth.API.Services.AuthService
             Guid userId = Guid.Parse(currentUserId);
 
             return await authDatasource.DeleteUserAsync(userId);
+        }
+
+
+        [Authorize]
+        public async Task<NormalResponseDto> Upload(
+             IFile file, 
+             [Service] AuthDatasource authDatasource,
+             [Service] GoogleDriveService driveService, 
+             ClaimsPrincipal user)
+        {
+            var currentUserId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                              ?? user.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(currentUserId))
+            {
+                throw new UnauthorizedAccessException("User not authenticated.");
+            }
+
+            // Open the stream from the HotChocolate IFile
+            using var stream = file.OpenReadStream();
+
+            // Upload to Drive
+            string fileUrl = await driveService.UploadFileAsync(stream, file.Name, file.ContentType);
+
+            var input = new ProfileUpdateDto
+            {
+                Avatar = fileUrl
+            };
+
+            Guid userId = Guid.Parse(currentUserId);
+            return await authDatasource.UpdateUserDetails(input, userId);
         }
     }
 }

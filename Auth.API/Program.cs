@@ -6,6 +6,7 @@ using Auth.API.Modules;
 using Auth.API.Seed;
 using Auth.API.Services.AuthService;
 using Auth.API.Services.DmService;
+using Auth.API.Services.Google;
 using Auth.API.Services.PostService;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -47,6 +48,7 @@ builder.Services.AddGraphQLServer()
       {
           o.IncludeExceptionDetails = true;
       })
+      .AddType<UploadType>()
     .AddErrorFilter<GraphQLErrorFilter>()
     .AddAuthorization()
     .AddQueryType(d => d.Name("Query"))
@@ -58,6 +60,9 @@ builder.Services.AddGraphQLServer()
     .AddType<DirectMessage>()
     .AddInMemorySubscriptions();
 
+
+//Map google service to scope
+builder.Services.AddScoped<GoogleDriveService>();
 // --------------------
 // Authentication
 // --------------------
