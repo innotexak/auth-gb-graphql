@@ -73,7 +73,7 @@
                     alert(result?.errors ? result.errors[0].message : "Upload failed.");
                 }
             } catch (err) {
-                console.error(err);
+                console.log(err);
                 alert("An error occurred during upload.");
             } finally {
                 changeBtn.disabled = false;

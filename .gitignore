@@ -2,6 +2,8 @@
 bin/
 obj/
 
-# Google credentials
-Google/google-service-account.json
+# Google credentials (ignore everywhere)
+google-service-account.json
 **/google-service-account.json
+# Visual Studio cache
+.vs/
