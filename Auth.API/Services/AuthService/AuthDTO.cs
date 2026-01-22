@@ -1,5 +1,6 @@
 using Auth.API.Enums;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Auth.API.Services;
 
@@ -56,8 +57,9 @@ public class UserStatistics
 
 public class PrefereceDto
 {
-    public ProfileVisibilityEnum ProfileVisibility { get; set; } = ProfileVisibilityEnum.Public;
-    public bool EmailNotification { get; set; } = true;
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public ProfileVisibilityEnum? ProfileVisibility { get; set; } = ProfileVisibilityEnum.Public;
+    public bool? EmailNotification { get; set; } = true;
 }
 
 public class ProfileUpdateDto

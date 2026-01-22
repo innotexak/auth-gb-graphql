@@ -1,11 +1,8 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Auth.API.Entities;
-using Microsoft.AspNetCore.Http;
-using System.Net.Http;
 
 namespace Auth.API.Helpers
 {
@@ -25,7 +22,7 @@ namespace Auth.API.Helpers
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
             _httpContextAccessor = httpContextAccessor;
-            _authCookieName = "xx-auth-cookie";
+            _authCookieName =  configuration["AppSettings:COOKIENAME"]!;
         }
 
         #region JWT Logic (Mobile)

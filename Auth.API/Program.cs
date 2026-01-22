@@ -38,6 +38,18 @@ builder.Services.AddScoped<DmDatasource>();
 //builder.Services.AddSignalR();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+//builder.Services.AddSingleton()
+
+
+builder.Services.Configure<CookiePolicyOptions>(options =>
+{
+    // Ask for user consent for non-essential cookies
+    options.CheckConsentNeeded = context => true;
+
+    // Minimum SameSite policy
+    options.MinimumSameSitePolicy = SameSiteMode.Lax;
+});
+
 
 // --------------------
 // GraphQL
@@ -67,7 +79,7 @@ builder.Services.AddScoped<GoogleDriveService>();
 // Authentication
 // --------------------
 var jwtKey = Encoding.UTF8.GetBytes(builder.Configuration["AppSettings:JWT_SECRET"]!);
-var cookieName = "xx-auth-cookie";
+var cookieName =  builder.Configuration["AppSettings:COOKIENAME"]!;
 
 builder.Services.AddAuthentication(options =>
 {
@@ -124,24 +136,27 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseDeveloperExceptionPage();
+    app.UseDeveloperExceptionPage ();
+}else
+{
+    app.UseExceptionHandler("/Error");
 }
-
+    app.UseCookiePolicy();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
 
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AuthDBContext>();
-    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
-
-    await AdminSeeder.SeedSuperAdminAsync(db, hasher);
-}
+//using (var scope = app.Services.CreateScope())
+//{
+//    var db = scope.ServiceProvider.GetRequiredService<AuthDBContext>();
+//    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+//    await AdminSeeder.SeedSuperAdminAsync(db, hasher);
+//}
 app.MapRazorPages();
 app.UseWebSockets();
 app.MapGraphQL();
+
 app.RunWithGraphQLCommands(args);
 

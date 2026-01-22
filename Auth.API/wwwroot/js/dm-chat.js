@@ -143,7 +143,7 @@
     }
 
     setupSubscription(conversationId) {
-        if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+        if (this.socket) {
             this.socket.close();
         }
 
@@ -152,16 +152,36 @@
 
         this.socket.onopen = () => {
             this.socket.send(JSON.stringify({ type: 'connection_init' }));
+
+            // 🔹 MESSAGE SUBSCRIPTION
+            this.socket.send(JSON.stringify({
+                id: 'message_sub',
+                type: 'subscribe',
+                payload: {
+                    query: `
+                subscription OnMessage($cId: UUID!) {
+                    onMessageSent(conversationId: $cId) {
+                        content
+                        senderId
+                        createdAt
+                    }
+                }`,
+                    variables: { cId: conversationId }
+                }
+            }));
+
+            // 🔹 TYPING SUBSCRIPTION
             this.socket.send(JSON.stringify({
                 id: 'typing_sub',
                 type: 'subscribe',
                 payload: {
-                    query: `subscription typing($cId: UUID!) {
-                        onUserTyping(conversationId: $cId) {
-                            isTyping
-                            userId
-                        }
-                    }`,
+                    query: `
+                subscription typing($cId: UUID!) {
+                    onUserTyping(conversationId: $cId) {
+                        isTyping
+                        userId
+                    }
+                }`,
                     variables: { cId: conversationId }
                 }
             }));
@@ -169,15 +189,29 @@
 
         this.socket.onmessage = (event) => {
             const msg = JSON.parse(event.data);
-            if (msg.type === 'next' && msg.id === 'typing_sub') {
+            if (msg.type !== 'next') return;
+
+            // 🔹 MESSAGE EVENT
+            if (msg.id === 'message_sub') {
+                const message = msg.payload.data.onMessageSent;
+
+                // Avoid duplicating your own message
+                if (String(message.senderId) !== String(this.currentUserId)) {
+                    this.appendMessageToChat(message.content, false);
+                    this.emitTyping(false);
+                }
+            }
+
+            // 🔹 TYPING EVENT
+            if (msg.id === 'typing_sub') {
                 const data = msg.payload.data.onUserTyping;
-                // Only show if it's the OTHER user typing in THIS chat
-                if (data.userId !== this.currentUserId) {
+                if (String(data.userId) !== String(this.currentUserId)) {
                     this.toggleTypingUI(data.isTyping);
                 }
             }
         };
     }
+
 
     toggleTypingUI(isTyping) {
         if (isTyping) {

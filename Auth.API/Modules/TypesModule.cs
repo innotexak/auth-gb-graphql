@@ -1,7 +1,5 @@
-﻿using Auth.API.Services;
-using Auth.API.Services.DmService;
+﻿using Auth.API.Services.DmService;
 using Auth.API.Services.AuthService;
-using Auth.API.Services.DmService;
 using Auth.API.Services.PostService;
 
 

@@ -17,38 +17,60 @@ namespace Auth.API.Services.AuthService
         private readonly AuthDBContext _dbContext;
         private readonly PasswordHasher<User> _passwordHasher;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<AuthDatasource> __authLogger;
 
-
-        public AuthDatasource(AuthDBContext dbContext, IConfiguration configuration)
+        public AuthDatasource(AuthDBContext dbContext, IConfiguration configuration, ILogger<AuthDatasource> authLogger)
         {
             _dbContext = dbContext;
             _passwordHasher = new PasswordHasher<User>();
             _configuration = configuration;
+            __authLogger = authLogger;
+
         }
 
-        public async Task<NormalResponseDto> RegisterUserAsync(RegisterDto input, CancellationToken cancellationToken)
+        public async Task<NormalResponseDto> RegisterUserAsync(
+           RegisterDto input,
+           CancellationToken cancellationToken)
         {
-            // Check if username or email already exists
-            if (await _dbContext.Users.AnyAsync(u => u.Username == input.Username || u.Email == input.Email, cancellationToken))
+            if (await _dbContext.Users.AnyAsync(
+                u => u.Username == input.Username || u.Email == input.Email,
+                cancellationToken))
             {
-                return new NormalResponseDto { Message = "Username or Email already exists", StatusCode = 400 };
+                return new NormalResponseDto
+                {
+                    Message = "Username or Email already exists",
+                    StatusCode = 400
+                };
             }
 
             try
             {
+                var userId = Guid.NewGuid();
+
+
+          
                 var user = new User
                 {
-                    Id = Guid.NewGuid(),
+                    Id = userId,
                     Username = input.Username,
                     Email = input.Email,
                     Avatar = "default-avatar.png",
-                    Bio="I am a staff",
-                    Preferences =new PrefereceDto
-                    {
-                        EmailNotification=true,
-                        ProfileVisibility = ProfileVisibilityEnum.Public
-                    }
+                    Bio = "I am a staff",
 
+                    Preferences = new UserPreferences
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = userId, // 🔑 explicit FK
+                        ProfileVisibility = ProfileVisibilityEnum.Public,
+                        EmailNotification = true
+                    },
+
+                    Authentication = new Authentication
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = userId, // 🔑 explicit FK
+                        Role = "User"
+                    }
                 };
 
                 user.Password = _passwordHasher.HashPassword(user, input.Password);
@@ -64,12 +86,8 @@ namespace Auth.API.Services.AuthService
             }
             catch (DbUpdateException ex)
             {
-
-                var inner = ex.InnerException?.Message;
-                System.Diagnostics.Debug.WriteLine("Before error logging");
-                System.Diagnostics.Debug.WriteLine(inner);
-                System.Diagnostics.Debug.WriteLine("after error");
-                throw new GraphQLException($"DB ERROR: {inner}");
+                throw new GraphQLException(
+                    $"Database error: {ex.InnerException?.Message ?? ex.Message}");
             }
         }
 
@@ -214,14 +232,14 @@ namespace Auth.API.Services.AuthService
 
         public async Task<ProfileDto> GetProfileAsync(string userId, CancellationToken cancellationToken)
         {
-            // Parse userId to Guid if stored as Guid in database
             if (!Guid.TryParse(userId, out var userGuid))
             {
                 throw new NotFoundException("Invalid user ID format");
             }
 
-            // Fetch user with related data
+            // CRITICAL: Must use .Include() now that Preferences is a separate table
             var user = await _dbContext.Users
+                .Include(u => u.Preferences)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Id == userGuid, cancellationToken);
 
@@ -230,30 +248,9 @@ namespace Auth.API.Services.AuthService
                 throw new NotFoundException("User not found");
             }
 
-            // Get user statistics (Posts count)
-            var postCount = await _dbContext.Posts
-                .AsNoTracking()
-                .CountAsync(p => p.UserId == userGuid, cancellationToken);
+            var postCount = await _dbContext.Posts.CountAsync(p => p.UserId == userGuid, cancellationToken);
+            var groupCount = await _dbContext.Groups.CountAsync(ug => ug.UserId == userGuid, cancellationToken);
 
-            // Get user statistics (Groups joined count)
-            var groupCount = await _dbContext.Groups
-                .AsNoTracking()
-                .CountAsync(ug => ug.UserId == userGuid, cancellationToken);
-
-            // Get user preferences
-
-            var preferences = new PrefereceDto
-            {
-                ProfileVisibility = user.Preferences != null
-            ? user.Preferences.ProfileVisibility
-            : ProfileVisibilityEnum.Public,
-
-                EmailNotification = user.Preferences != null
-            ? user.Preferences.EmailNotification
-            : true
-            };
-
-            // Return complete profile DTO
             return new ProfileDto
             {
                 Id = user.Id,
@@ -263,7 +260,11 @@ namespace Auth.API.Services.AuthService
                 LastName = user.LastName,
                 Bio = user.Bio,
                 Avatar = user.Avatar,
-                Preferences = preferences,
+                Preferences = new PrefereceDto
+                {
+                    ProfileVisibility = user.Preferences?.ProfileVisibility ?? ProfileVisibilityEnum.Public,
+                    EmailNotification = user.Preferences?.EmailNotification ?? true
+                },
                 UserStats = new UserStatistics
                 {
                     PostCount = postCount,
@@ -271,7 +272,6 @@ namespace Auth.API.Services.AuthService
                 }
             };
         }
-
         public async Task<List<User>> GetAllUsersAsync(string? excludeUserId )
         {
             var query = _dbContext.Users.AsQueryable();
@@ -290,39 +290,70 @@ namespace Auth.API.Services.AuthService
 
 
         //Update user details
-        public async Task<NormalResponseDto> UpdateUserDetails(ProfileUpdateDto input, Guid userId)
+        public async Task<NormalResponseDto> UpdateUserDetails(
+            ProfileUpdateDto input,
+            Guid userId)
         {
             var user = await _dbContext.Users
-                .Include(u => u.Preferences) // make sure EF loads it
+                .Include(u => u.Preferences) // 🔑 REQUIRED for 1:1 update
                 .FirstOrDefaultAsync(u => u.Id == userId);
 
             if (user == null)
-                return new NormalResponseDto { Message = "User not found", StatusCode = 404 };
+            {
+                return new NormalResponseDto
+                {
+                    Message = "User not found",
+                    StatusCode = 404
+                };
+            }
 
-            if (!string.IsNullOrEmpty(input.FirstName)) user.FirstName = input.FirstName;
-            if (!string.IsNullOrEmpty(input.LastName)) user.LastName = input.LastName;
-            if (!string.IsNullOrEmpty(input.Avatar)) user.Avatar = input.Avatar;
-            if (!string.IsNullOrEmpty(input.Bio)) user.Bio = input.Bio;
+            // ===============================
+            // BASIC USER FIELDS
+            // ===============================
+
+            if (!string.IsNullOrWhiteSpace(input.FirstName))
+                user.FirstName = input.FirstName;
+
+            if (!string.IsNullOrWhiteSpace(input.LastName))
+                user.LastName = input.LastName;
+
+            if (!string.IsNullOrWhiteSpace(input.Avatar))
+                user.Avatar = input.Avatar;
+
+            if (!string.IsNullOrWhiteSpace(input.Bio))
+                user.Bio = input.Bio;
+
+            // ===============================
+            // USER PREFERENCES (1:1)
+            // ===============================
 
             if (input.Preferences != null)
             {
-                if (user.Preferences == null)
-                {
-                    user.Preferences = new PrefereceDto(); // create if missing
-                    _dbContext.Entry(user).Reference(u => u.Preferences).IsModified = true;
-                }
-
-                // copy over individual preference fields
-                user.Preferences.EmailNotification = input.Preferences.EmailNotification;
-                user.Preferences.ProfileVisibility = input.Preferences.ProfileVisibility;
-
-                // mark the navigation as modified
-                _dbContext.Entry(user).Reference(u => u.Preferences).IsModified = true;
+                // Only update what is allowed
+                user.Preferences.ProfileVisibility = ProfileVisibilityEnum.Public; 
+                user.Preferences.EmailNotification =(bool)(input.Preferences.EmailNotification == null
+                        ? true
+                        : input.Preferences.EmailNotification);
             }
 
-            await _dbContext.SaveChangesAsync();
+            try
+            {
+                await _dbContext.SaveChangesAsync();
 
-            return new NormalResponseDto { Message = "Profile updated successfully", StatusCode = 200 };
+                return new NormalResponseDto
+                {
+                    Message = "Profile updated successfully",
+                    StatusCode = 200
+                };
+            }
+            catch (DbUpdateException ex)
+            {
+                return new NormalResponseDto
+                {
+                    Message = ex.InnerException?.Message ?? "Database update error",
+                    StatusCode = 400
+                };
+            }
         }
 
         //Delete a user

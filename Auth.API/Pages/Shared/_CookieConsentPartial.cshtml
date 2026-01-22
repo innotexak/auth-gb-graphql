@@ -1,0 +1,57 @@
+﻿@using Microsoft.AspNetCore.Http.Features
+@{
+    var consentFeature = Context.Features.Get<ITrackingConsentFeature>();
+    var showBanner = consentFeature?.CanTrack == false;
+}
+
+@if (showBanner == true)
+{
+    <div class="w-full bg-gray-700 shadow-md" id="cookieConsent">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                
+                <!-- Content -->
+                <div class="flex-1 flex items-center gap-3">
+                    <svg class="w-5 h-5 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.5 3a2.5 2.5 0 015 0v.006h.01a7 7 0 013.922 12.255.75.75 0 11-.939-1.197 5.5 5.5 0 10-3.072-3.072.75.75 0 00-.622.624h-.001A2.495 2.495 0 014.5 3z"></path>
+                    </svg>
+                    <div>
+                        <p class="text-sm text-white">
+                            This website uses cookies to improve your experience. 
+                            <a href="/privacy-policy" class="text-blue-600 hover:text-blue-700 font-semibold underline">
+                                Learn more
+                            </a>
+                        </p>
+                    </div>
+                </div>
+                    
+                <!-- Actions -->
+                <div class="flex gap-3 sm:flex-shrink-0" >
+                    <button 
+                        onclick="declineCookies()"
+                        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg transition-colors duration-200 whitespace-nowrap">
+                        Decline
+                    </button>
+                    <button 
+                        onclick="acceptCookies()"
+                        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors duration-200 shadow-sm whitespace-nowrap">
+                        Accept
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+         function acceptCookies() {
+             document.cookie = '.AspNet.Consent=yes; path=/';
+             document.getElementById('cookieConsent').style.display = 'none';
+         }
+
+        function declineCookies() {
+            // Hide banner on decline
+            document.getElementById('cookieConsent').style.display = 'none';
+        }
+    </script>
+}

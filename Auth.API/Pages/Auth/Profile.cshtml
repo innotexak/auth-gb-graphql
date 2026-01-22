@@ -131,7 +131,7 @@
                     <dl class="space-y-4 text-sm">
                         <div class="flex justify-between items-center">
                             <dt class="text-gray-600">Email Notifications</dt>
-                            <dd class="text-gray-900 font-medium">@(Model.Profile.Preferences.EmailNotification ? "Enabled" : "Disabled")</dd>
+                            <dd class="text-gray-900 font-medium">@(Model.Profile.Preferences.EmailNotification == true ? "Enabled" : "Disabled")</dd>
                         </div>
                         <div class="flex justify-between items-center">
                             <dt class="text-gray-600">Profile Visibility</dt>
@@ -204,7 +204,7 @@
                                 <div class="flex items-center gap-3">
                                     <input type="checkbox"
                                            id="emailNotification"
-                                           @(Model.Profile.Preferences.EmailNotification ? "checked" : "")
+                                           @(Model.Profile.Preferences.EmailNotification == true? "checked" : "")
                                            class="w-4 h-4 border border-gray-300 rounded focus:ring-2 focus:ring-gray-900 cursor-pointer" />
                                     <label for="emailNotification" class="text-sm font-medium text-gray-700 cursor-pointer">
                                         Enable Email Notifications
@@ -213,8 +213,8 @@
                                 <div>
                                     <label for="profileVisibility" class="block text-sm font-medium text-gray-700 mb-2">Profile Visibility</label>
                                     <select id="profileVisibility" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-900 focus:border-transparent outline-none transition">
-                                        <option value="PRIVATE">Private</option>                                 
-                                        <option value="PUBLIC" selected>Public</option>
+                                        <option value="Private">Private</option>                                 
+                                        <option value="Public" selected>Public</option>
   
                                     </select>
                                 </div>
@@ -243,6 +243,4 @@
     </div>
 </div>
 
-<script src="~/js/profile.js" type="text/javascript">
-
-</script>
+<script src="~/js/profile.js" type="text/javascript"></script>

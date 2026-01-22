@@ -14,7 +14,7 @@ namespace Auth.API.Entities
 
         public string? Bio { get; set; }
         public string? Avatar { get; set; }  
-        public PrefereceDto? Preferences { get; set; }
+        public UserPreferences? Preferences { get; set; }
 
         [InverseProperty("User")]
         public Authentication? Authentication { get; set; } 

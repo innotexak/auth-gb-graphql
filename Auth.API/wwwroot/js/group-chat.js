@@ -262,10 +262,7 @@
         if (!this.selectedGroup || this.selectedMembers.size === 0) return;
         try {
 
-            console.log({
-                conversationId: this.selectedGroup.conversationId,
-                userIds: Array.from(this.selectedMembers)
-            }, "user ids")
+        
             const response = await fetch('?handler=AddMembers', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': this.getAntiforgeryToken() },
