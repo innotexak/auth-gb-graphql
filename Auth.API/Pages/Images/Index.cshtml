@@ -1,0 +1,126 @@
+﻿
+@page
+@model Auth.API.Pages.Images.IndexModel
+@{
+    ViewData["Title"] = "Image Gallery";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <h1 class="text-3xl font-bold text-slate-900">Image Gallery</h1>
+    <div class="text-sm text-slate-600">
+        Total Images: <span class="font-semibold">@Model.TotalCount</span>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="mb-4 rounded-md border border-red-200 bg-red-50 text-red-700 px-4 py-3 text-sm">
+        @Model.ErrorMessage
+    </div>
+}
+
+@if (Model.Images.Count > 0)
+{
+    <!-- Gallery Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
+        @foreach (var image in Model.Images)
+        {
+            <div class="group bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                <div class="relative overflow-hidden bg-slate-100 h-40">
+                    <img src="@image.ThumbnailUrl" 
+                         alt="@image.Title"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="p-3">
+                    <h3 class="text-sm font-semibold text-slate-900 line-clamp-2 mb-3">@image.Title</h3>
+                    <button type="button"
+                            onclick="openImageModal(@image.Id, '@image.Url', '@System.Web.HttpUtility.JavaScriptStringEncode(image.Title)')"
+                            class="w-full px-3 py-1.5 rounded-md bg-sky-600 text-white text-xs font-medium hover:bg-sky-700 transition-colors">
+                        View Image
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-8 flex items-center justify-between text-sm text-slate-600 bg-white rounded-lg shadow-sm border border-slate-100 p-4">
+        <div>
+            <span>Page <strong>@Model.PageNumber</strong> of <strong>@Model.TotalPages</strong></span>
+            <span class="text-slate-400 mx-2">|</span>
+            <span>Showing <strong>@Model.Images.Count</strong> of <strong>@Model.TotalCount</strong> images</span>
+        </div>
+        <div class="flex gap-2">
+            @if (Model.PageNumber > 1)
+            {
+                <a asp-page="./Index" 
+                   asp-route-pageNumber="@(Model.PageNumber - 1)" 
+                   asp-route-pageSize="@Model.PageSize"
+                   class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+                    ← Previous
+                </a>
+            }
+            @if (Model.PageNumber < Model.TotalPages)
+            {
+                <a asp-page="./Index" 
+                   asp-route-pageNumber="@(Model.PageNumber + 1)" 
+                   asp-route-pageSize="@Model.PageSize"
+                   class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+                    Next →
+                </a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-12 bg-white rounded-lg shadow-sm border border-slate-100">
+        <p class="text-slate-500 text-lg">No images found.</p>
+    </div>
+}
+
+<!-- Image Modal -->
+<div id="imageModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Backdrop -->
+        <div onclick="closeImageModal()" class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+
+        <!-- Modal content -->
+        <div class="relative inline-block align-bottom bg-white rounded-lg shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full sm:max-w-2xl">
+            <!-- Close button -->
+            <button type="button"
+                    onclick="closeImageModal()"
+                    class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 z-10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+
+            <!-- Image content -->
+            <div class="bg-slate-50 p-6">
+                <img id="modalImage" src="" alt="" class="w-full h-auto rounded-lg object-cover max-h-96">
+            </div>
+
+            <!-- Info section -->
+            <div class="bg-white px-6 py-4 border-t border-slate-100">
+                <h3 id="modalTitle" class="text-lg font-semibold text-slate-900 mb-4"></h3>
+                <div class="flex gap-3">
+                    <button type="button"
+                            onclick="copyImageUrl()"
+                            class="flex-1 px-4 py-2 rounded-md bg-sky-600 text-white text-sm font-medium hover:bg-sky-700 transition-colors">
+                        Copy Link
+                    </button>
+                    <a id="downloadLink"
+                       href=""
+                       download
+                       class="flex-1 px-4 py-2 rounded-md border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors text-center">
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/js/placeholder-image.js"></script>
+

@@ -37,6 +37,8 @@
 
                 <a asp-page="/Posts/Index" class="@(ViewContext.RouteData.Values["Page"]?.ToString() == "/Posts/Index" ? "text-gray-900 border-b-2 border-gray-900" : "text-gray-600 hover:text-gray-900") pb-1 transition">Posts</a>
 
+                <a asp-page="/Images/Index" class="@(ViewContext.RouteData.Values["Page"]?.ToString() == "/Images/Index" ? "text-gray-900 border-b-2 border-gray-900" : "text-gray-600 hover:text-gray-900") pb-1 transition">Images</a>
+
                 @if (!isLoggedIn)
                 {
                     <div class="flex items-center gap-3 ml-8 pl-8 border-l border-gray-200">
@@ -91,12 +93,16 @@
                 <a asp-page="/Posts/Index" class="block px-3 py-2 rounded-lg @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Posts/Index" ? "bg-gray-900 text-white" : "text-gray-900 hover:bg-gray-100") transition text-sm font-medium">
                     Posts
                 </a>
-                <a asp-page="/Auth/Profile" class="block px-3 py-2 rounded-lg @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Auth/Profile" ? "bg-gray-900 text-white" : "text-gray-900 hover:bg-gray-100") transition text-sm font-medium">
-                    Profile
+                <a asp-page="/Images/Index" class="block px-3 py-2 rounded-lg @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Images/Index" ? "bg-gray-900 text-white" : "text-gray-900 hover:bg-gray-100") transition text-sm font-medium">
+                    Images
                 </a>
+            
 
                 @if (isLoggedIn)
                 {
+                    <a asp-page="/Auth/Profile" class="block px-3 py-2 rounded-lg @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Auth/Profile" ? "bg-gray-900 text-white" : "text-gray-900 hover:bg-gray-100") transition text-sm font-medium">
+                        Profile
+                    </a>
                     <a asp-page="/Group/Index" class="block px-3 py-2 rounded-lg @(ViewContext.RouteData.Values["Page"]?.ToString() == "/Group/Index" ? "bg-gray-900 text-white" : "text-gray-900 hover:bg-gray-100") transition text-sm font-medium">
                         Groups
                     </a>
@@ -147,9 +153,6 @@
         </div>
     </footer>
 
-    <script src="~/js/index.js">
-        
-    
-    </script>
+    <script src="~/js/index.js"></script>
 </body>
 </html>

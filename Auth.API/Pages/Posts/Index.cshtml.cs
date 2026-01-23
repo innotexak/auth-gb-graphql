@@ -22,10 +22,10 @@ public class IndexModel : PageModel
     public int PageNumber { get; set; } = 1;
 
     [FromQuery]
-    public int PageSize { get; set; } = 10;
+    public int PageSize { get; set; } = 2;
 
     public int TotalPages { get; set; }
-
+     
     public async Task OnGetAsync()
     {
         try

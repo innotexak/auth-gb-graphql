@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using User = Auth.API.Entities.User;
+using Auth.API.Services.ExternalImages;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,10 +36,14 @@ builder.Services.AddScoped<AuthHelpers>();
 builder.Services.AddScoped<AuthDatasource>();
 builder.Services.AddScoped<PostDatasource>();
 builder.Services.AddScoped<DmDatasource>();
+builder.Services.AddHttpClient<ExternalImagesDatasource>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["AppSettings:IMAGE_PLACEHOLDER_BASE_URL"]!);
+});
 //builder.Services.AddSignalR();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-//builder.Services.AddSingleton()
+
 
 
 builder.Services.Configure<CookiePolicyOptions>(options =>
