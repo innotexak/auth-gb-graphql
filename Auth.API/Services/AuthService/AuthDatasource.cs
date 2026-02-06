@@ -3,6 +3,7 @@ using Auth.API.Entities;
 using Auth.API.Enums;
 using Auth.API.ErrorHandling.Exceptions;
 using Auth.API.Helpers;
+using Azure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -16,15 +17,22 @@ namespace Auth.API.Services.AuthService
     {
         private readonly AuthDBContext _dbContext;
         private readonly PasswordHasher<User> _passwordHasher;
-        private readonly IConfiguration _configuration;
         private readonly ILogger<AuthDatasource> __authLogger;
+        private readonly IHttpContextAccessor _httpContext;
+        private readonly AuthHelpers _authHelpers;
 
-        public AuthDatasource(AuthDBContext dbContext, IConfiguration configuration, ILogger<AuthDatasource> authLogger)
+        public AuthDatasource(
+            AuthDBContext dbContext, 
+            ILogger<AuthDatasource> authLogger, 
+            IHttpContextAccessor httpContext, 
+            AuthHelpers authHelpers
+            )
         {
             _dbContext = dbContext;
             _passwordHasher = new PasswordHasher<User>();
-            _configuration = configuration;
             __authLogger = authLogger;
+            _httpContext = httpContext;
+            _authHelpers= authHelpers;
 
         }
 
@@ -99,11 +107,11 @@ namespace Auth.API.Services.AuthService
             return Convert.ToBase64String(randomNumber);
         }
 
-        public async Task<TokenResponseDto> CreateRefreshTokens(User user)
+        public async Task<TokenResponseDto> GenerateTokens(User user)
         {
             return new TokenResponseDto
             {
-                AccessToken = new AuthHelpers(_configuration).CreateToken(user),
+                AccessToken = _authHelpers.CreateToken(user),
                 RefreshToken = await GenerateAndSaveRefreshTokenAsync(user)
             };
 
@@ -162,13 +170,29 @@ namespace Auth.API.Services.AuthService
             return auth?.User;
         }
 
-        public async Task<User?> LoginUserAsync(LoginDto input, CancellationToken cancellationToken)
+        public async Task<TokenResponseDto> ValidateAndIssueFreshTokens(Guid userId, string refreshToken)
         {
+            
+            var validatedUser = await ValidateRefreshTokenAsync(userId, refreshToken);
+            if (validatedUser == null)
+                throw new UnauthorizedAccessException("Invalid or expired refresh token");
+
+
+            return await GenerateTokens(validatedUser!);
+        }
+
+
+        public async Task<NormalResponseWithDataDto<LoginResponseDto>> LoginUserAsync(LoginDto input, bool isWeb, CancellationToken cancellationToken)
+        {
+            var response = new NormalResponseWithDataDto<LoginResponseDto>();
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == input.Username);
 
             if (user == null)
             {
-                return null;
+                response.Message = "Invalid credentials";
+                response.StatusCode = 401;
+                response.Data = null;
+                return response;
             }
 
             var passwordVerificationResult = _passwordHasher.VerifyHashedPassword(user, user.Password, input.Password);
@@ -176,10 +200,35 @@ namespace Auth.API.Services.AuthService
             {
                 throw new UserInputException("Invalid password");
             }
-          return user;
+
+            //Cookie base Web login
+            if (isWeb)
+            {
+                var resultPayload = await SetCookieAndGetResponsePayloadAsync(user, _httpContext);
+                response.Message = "Login successfful. Cookie set";
+                response.StatusCode = 200;
+                response.Data = resultPayload;
+                return response;
+            }
+      
+                //Authorization base mobile app login (return user tokens and details)
+                var tokens = await GenerateTokens(user);
+
+                response.Message = "Login successful";
+                response.StatusCode = 200;
+                response.Data = new LoginResponseDto
+                {
+                    Tokens = tokens,
+                    UserId = user.Id.ToString(),
+                    Username = user.Username,
+                    Email = user.Email
+                };
+
+                return response;
+             
         }
 
-        public async Task<LoginResponseDto> SetCookieAndGetResponsePayloadAsync(User user, HttpContext httpContext)
+        public async Task<LoginResponseDto> SetCookieAndGetResponsePayloadAsync(User user, IHttpContextAccessor httpContext)
         {
 
       
@@ -192,7 +241,7 @@ namespace Auth.API.Services.AuthService
                 AllowRefresh = true
             };
 
-            await httpContext.SignInAsync(
+            await httpContext.HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
                 principal,
                 authProperties);
@@ -216,16 +265,13 @@ namespace Auth.API.Services.AuthService
         private ClaimsPrincipal GenerateClaimsPrincipal(User user)
         {
             var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Name, user.Username),
-        new Claim(ClaimTypes.Email, user.Email),
-    };
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email),
+            };
 
-            var identity = new ClaimsIdentity(
-                claims,
-                CookieAuthenticationDefaults.AuthenticationScheme
-            );
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
             return new ClaimsPrincipal(identity);
         }

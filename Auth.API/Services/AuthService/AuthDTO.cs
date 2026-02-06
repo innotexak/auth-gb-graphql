@@ -87,7 +87,7 @@ public class NormalResponseDto
 
 public class NormalResponseWithDataDto<T>
 {
-    public required string Message { get; set; }
+    public  string Message { get; set; }
     public int? StatusCode { get; set; } = 200;
     public T? Data { get; set; }
 }
