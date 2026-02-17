@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using Auth.API.Entities;
+using Auth.API.Services.AuthService.Dtos;
 
 namespace Auth.API.Services.AuthService
 {
@@ -20,12 +22,15 @@ namespace Auth.API.Services.AuthService
         private readonly ILogger<AuthDatasource> __authLogger;
         private readonly IHttpContextAccessor _httpContext;
         private readonly AuthHelpers _authHelpers;
+        private readonly ITokenService _tokenService;
 
         public AuthDatasource(
-            AuthDBContext dbContext, 
-            ILogger<AuthDatasource> authLogger, 
-            IHttpContextAccessor httpContext, 
-            AuthHelpers authHelpers
+            AuthDBContext dbContext,
+            ILogger<AuthDatasource> authLogger,
+            IHttpContextAccessor httpContext,
+            AuthHelpers authHelpers,
+            ITokenService tokenService
+            
             )
         {
             _dbContext = dbContext;
@@ -33,6 +38,7 @@ namespace Auth.API.Services.AuthService
             __authLogger = authLogger;
             _httpContext = httpContext;
             _authHelpers= authHelpers;
+            _tokenService = tokenService;
 
         }
 
@@ -68,7 +74,7 @@ namespace Auth.API.Services.AuthService
                     Preferences = new UserPreferences
                     {
                         Id = Guid.NewGuid(),
-                        UserId = userId, // 🔑 explicit FK
+                        UserId = userId, 
                         ProfileVisibility = ProfileVisibilityEnum.Public,
                         EmailNotification = true
                     },
@@ -99,90 +105,25 @@ namespace Auth.API.Services.AuthService
             }
         }
 
-        private string GenerateRefreshToken()
-        {
-            var randomNumber = new byte[32];
-            using var ring = RandomNumberGenerator.Create();
-            ring.GetBytes(randomNumber);
-            return Convert.ToBase64String(randomNumber);
-        }
-
-        public async Task<TokenResponseDto> GenerateTokens(User user)
-        {
-            return new TokenResponseDto
-            {
-                AccessToken = _authHelpers.CreateToken(user),
-                RefreshToken = await GenerateAndSaveRefreshTokenAsync(user)
-            };
-
-
-        }
-
-        private async Task<string> GenerateAndSaveRefreshTokenAsync(User user)
-        {
-            var tokens = await _dbContext.Authentication
-                .Where(a => a.UserId == user.Id)
-                .OrderBy(a => a.RefreshTokenExpiryTime)
-                .ToListAsync();
-
-            var newRefreshToken = GenerateRefreshToken();
-            var expiry = DateTime.UtcNow.AddDays(7);
-
-            if (tokens.Count < 2)
-            {
-                // Create new token
-                var authentication = new Auth.API.Entities.Authentication
-                {
-                    UserId = user.Id,
-                    Role = "User",
-                    RefreshToken = newRefreshToken,
-                    RefreshTokenExpiryTime = expiry
-                };
-
-                _dbContext.Authentication.Add(authentication);
-            }
-            else
-            {
-                // Update the oldest token
-                var tokenToUpdate = tokens.First();
-
-                tokenToUpdate.RefreshToken = newRefreshToken;
-                tokenToUpdate.RefreshTokenExpiryTime = expiry;
-
-                _dbContext.Authentication.Update(tokenToUpdate);
-            }
-
-            await _dbContext.SaveChangesAsync();
-            return newRefreshToken;
-        }
-        private async Task<User?> ValidateRefreshTokenAsync(
-                Guid userId,
-                string refreshToken)
-        {
-            var auth = await _dbContext.Authentication
-                .Include(a => a.User)
-                .FirstOrDefaultAsync(a =>
-                    a.UserId == userId &&
-                    a.RefreshToken == refreshToken &&
-                    a.RefreshTokenExpiryTime > DateTime.UtcNow
-                );
-
-            return auth?.User;
-        }
-
+        //validate refreshtoken
         public async Task<TokenResponseDto> ValidateAndIssueFreshTokens(Guid userId, string refreshToken)
         {
             
-            var validatedUser = await ValidateRefreshTokenAsync(userId, refreshToken);
+            var validatedUser = await _tokenService.ValidateRefreshTokenAsync(userId, refreshToken);
             if (validatedUser == null)
                 throw new UnauthorizedAccessException("Invalid or expired refresh token");
 
 
-            return await GenerateTokens(validatedUser!);
+            return await _tokenService.GenerateTokens(validatedUser!);
         }
 
 
-        public async Task<NormalResponseWithDataDto<LoginResponseDto>> LoginUserAsync(LoginDto input, bool isWeb, CancellationToken cancellationToken)
+        //Login user
+        public async Task<NormalResponseWithDataDto<LoginResponseDto>> LoginUserAsync(
+            LoginDto input, 
+            bool isWeb, 
+            CancellationToken cancellationToken
+            )
         {
             var response = new NormalResponseWithDataDto<LoginResponseDto>();
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == input.Username);
@@ -212,7 +153,7 @@ namespace Auth.API.Services.AuthService
             }
       
                 //Authorization base mobile app login (return user tokens and details)
-                var tokens = await GenerateTokens(user);
+                var tokens =await  _tokenService.GenerateTokens(user);
 
                 response.Message = "Login successful";
                 response.StatusCode = 200;
@@ -228,6 +169,7 @@ namespace Auth.API.Services.AuthService
              
         }
 
+        //Set cookie for web
         public async Task<LoginResponseDto> SetCookieAndGetResponsePayloadAsync(User user, IHttpContextAccessor httpContext)
         {
 
@@ -254,6 +196,7 @@ namespace Auth.API.Services.AuthService
             };
         }
 
+        //Logout user
         public async Task LogoutAsync(HttpContext httpContext)
         {
             await httpContext.SignOutAsync(
@@ -262,20 +205,9 @@ namespace Auth.API.Services.AuthService
 
         }
 
-        private ClaimsPrincipal GenerateClaimsPrincipal(User user)
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Username),
-                new Claim(ClaimTypes.Email, user.Email),
-            };
 
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
-            return new ClaimsPrincipal(identity);
-        }
-
+        //User profile
         public async Task<ProfileDto> GetProfileAsync(string userId, CancellationToken cancellationToken)
         {
             if (!Guid.TryParse(userId, out var userGuid))
@@ -283,7 +215,7 @@ namespace Auth.API.Services.AuthService
                 throw new NotFoundException("Invalid user ID format");
             }
 
-            // CRITICAL: Must use .Include() now that Preferences is a separate table
+            
             var user = await _dbContext.Users
                 .Include(u => u.Preferences)
                 .AsNoTracking()
@@ -318,6 +250,8 @@ namespace Auth.API.Services.AuthService
                 }
             };
         }
+       
+        //Using listing
         public async Task<List<User>> GetAllUsersAsync(string? excludeUserId )
         {
             var query = _dbContext.Users.AsQueryable();
@@ -414,6 +348,24 @@ namespace Auth.API.Services.AuthService
             }
 
             return new NormalResponseDto { Message = "User not found", StatusCode = 404 };
+        }
+
+
+
+
+        //claim
+        private ClaimsPrincipal GenerateClaimsPrincipal(User user)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email),
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return new ClaimsPrincipal(identity);
         }
 
     }

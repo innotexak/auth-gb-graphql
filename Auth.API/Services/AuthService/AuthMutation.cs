@@ -1,3 +1,4 @@
+using Auth.API.Services.AuthService.Dtos;
 using Auth.API.Services.Google;
 using Google.Apis.Drive.v3;
 using HotChocolate.Authorization;
@@ -28,8 +29,6 @@ namespace Auth.API.Services.AuthService
             var platformHeader = context.Request!.Headers["X-Platform"].FirstOrDefault();
             var isWeb = string.Equals(platformHeader, "web", StringComparison.OrdinalIgnoreCase);
            return await authDatasource.LoginUserAsync(input, isWeb, cancellationToken);
-          
-        
         }
 
         public async Task<TokenResponseDto> RefreshMyTokens(string refreshToken, ClaimsPrincipal user, [Service] AuthDatasource authDatasource)

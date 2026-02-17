@@ -7,7 +7,7 @@ using GoogleUploadStatus = Google.Apis.Upload.UploadStatus;
 
 namespace Auth.API.Services.Google
 {
-    public class GoogleDriveService
+    public class GoogleDriveService: IGoogleDriveService
     {
         private readonly DriveService _service;
         private readonly string _folderId;

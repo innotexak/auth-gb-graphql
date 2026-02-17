@@ -1,6 +1,7 @@
 ﻿using Auth.API.Data;
 using Auth.API.Entities;
 using Auth.API.Enums;
+using Auth.API.Services.AuthService.Dtos;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Security.Claims;

@@ -6,16 +6,19 @@ using Auth.API.Modules;
 using Auth.API.Seed;
 using Auth.API.Services.AuthService;
 using Auth.API.Services.DmService;
+using Auth.API.Services.ExternalImages;
 using Auth.API.Services.Google;
 using Auth.API.Services.PostService;
+using Auth.API.Services.StreamService;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using StreamChat.Clients;
 using System.Text;
 using User = Auth.API.Entities.User;
-using Auth.API.Services.ExternalImages;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -61,11 +64,11 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 // --------------------
 var modules = new GraphQLModules();
 builder.Services.AddGraphQLServer()
-      .ModifyRequestOptions(o =>
+    .ModifyRequestOptions(o =>
       {
           o.IncludeExceptionDetails = true;
       })
-      .AddType<UploadType>()
+    .AddType<UploadType>()
     .AddErrorFilter<GraphQLErrorFilter>()
     .AddAuthorization()
     .AddQueryType(d => d.Name("Query"))
@@ -79,7 +82,10 @@ builder.Services.AddGraphQLServer()
 
 
 //Map google service to scope
-builder.Services.AddScoped<GoogleDriveService>();
+builder.Services.AddScoped<IGoogleDriveService, GoogleDriveService>();
+
+//Map token services 
+builder.Services.AddScoped<ITokenService, TokenService>();
 // --------------------
 // Authentication
 // --------------------
@@ -133,6 +139,33 @@ builder.Services.AddAuthentication(options =>
     options.Cookie.SameSite = SameSiteMode.None;
 });
 
+
+// --------------------
+// Stream service
+// --------------------
+var apiKey = builder.Configuration["Stream:Stream_Api_Key"];
+var apiSecret = builder.Configuration["Stream:Stream_Api_Secret"];
+
+// In 2.19.1, use the concrete class 'StreamClient'
+builder.Services.AddSingleton<IStreamClientFactory>(sp =>
+    new StreamClientFactory(apiKey, apiSecret)
+);
+builder.Services.AddScoped<IStreamService, StreamService>();
+
+// --------------------
+// CORS Setup
+// --------------------
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .SetIsOriginAllowed(_ => true) 
+              .AllowCredentials();       
+    });
+});
 // --------------------
 // Build & Middleware
 // --------------------
@@ -148,6 +181,8 @@ if (app.Environment.IsDevelopment())
 }
     app.UseCookiePolicy();
 app.UseRouting();
+
+app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
@@ -159,6 +194,8 @@ app.UseStaticFiles();
 //    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
 //    await AdminSeeder.SeedSuperAdminAsync(db, hasher);
 //}
+
+app.UseCors();
 app.MapRazorPages();
 app.UseWebSockets();
 app.MapGraphQL();

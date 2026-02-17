@@ -1,5 +1,6 @@
 ﻿    using Auth.API.Entities;
-    using HotChocolate.Subscriptions;
+using Auth.API.Services.AuthService.Dtos;
+using HotChocolate.Subscriptions;
     using System.Security.Claims;
     using static Auth.API.Services.DmService.DmDTOs;
 

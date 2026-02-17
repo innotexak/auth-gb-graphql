@@ -1,5 +1,6 @@
 using Auth.API.Helpers;
 using Auth.API.Services;
+using Auth.API.Services.AuthService.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;

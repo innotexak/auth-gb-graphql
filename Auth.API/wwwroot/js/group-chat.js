@@ -77,19 +77,19 @@
     // --- GROUP RENDERING ---
     renderGroups() {
         if (this.groups.length === 0) {
-            this.groupsList.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No groups yet.</p>';
+            this.groupsList.innerHTML = '<p class="text-sm text-slate-900 dark:text-slate-200 text-center py-8">No groups yet.</p>';
             return;
         }
         this.groupsList.innerHTML = this.groups
             .map(group => {
                 const count = group.participants ? group.participants.length :0;
                 return `
-            <button class="w-full text-left px-4 py-3 hover:bg-slate-100 border-b border-slate-100 transition-colors group-item flex justify-between items-center" data-group-id="${group.id}">
+            <button class="w-full text-left px-4 py-3 transition-colors group-item flex justify-between items-center" data-group-id="${group.id}">
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-medium text-slate-900 truncate">${this.escapeHtml(group.title)}</p>
-                    <p class="text-xs text-slate-500 truncate">${this.escapeHtml(group.description)}</p>
+                    <p class="text-sm font-medium text-slate-400 truncate"> ${this.escapeHtml(group.title)}</p>
+                    <p class="text-xs text-slate-400 truncate">${this.escapeHtml(group.description)}</p>
                 </div>
-                <span class="ml-2 bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-1 rounded-full">
+                <span class="ml-2 bg-slate-100 text-slate-500 text-[10px] font-bold px-2 py-1 rounded-full">
                    ${count}
                 </span>
             </button>`;
@@ -150,7 +150,7 @@
     renderMessages(messages) {
         this.chatMessages.innerHTML = '';
         if (messages.length === 0) {
-            this.chatMessages.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">No messages yet.</p>';
+            this.chatMessages.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-200 text-center py-8">No messages yet.</p>';
             return;
         }
         messages.forEach(msg => this.appendMessageToUI(msg));
@@ -319,7 +319,7 @@
         const available = users.filter(u => u.id !== this.currentUserId && !pIds.has(u.id));
 
         if (available.length === 0) {
-            this.usersList.innerHTML = '<p class="text-sm text-slate-500 text-center py-4">No new users.</p>';
+            this.usersList.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-300 text-center py-4">No new users.</p>';
             return;
         }
 
@@ -327,7 +327,7 @@
             <label class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer border-b border-slate-100">
                 <input type="checkbox" class="user-checkbox" data-user-id="${u.id}">
                 <div class="flex-1">
-                    <div class="text-sm font-medium text-slate-900">${this.escapeHtml(u.username || u.email)}</div>
+                    <div class="text-sm font-medium text-slate-900 dark:text-slate-300">${this.escapeHtml(u.username || u.email)}</div>
                 </div>
             </label>`).join('');
 

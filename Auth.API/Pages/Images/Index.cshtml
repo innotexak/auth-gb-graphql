@@ -31,8 +31,8 @@
                          alt="@image.Title"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                 </div>
-                <div class="p-3">
-                    <h3 class="text-sm font-semibold text-slate-900 line-clamp-2 mb-3">@image.Title</h3>
+                <div class="p-3 bg-white text-slate-900 dark:bg-slate-800  dark:text-slate-300">
+                    <h3 class="text-sm font-semibold line-clamp-2 mb-3 sentence">@image.Title</h3>
                     <button type="button"
                             onclick="openImageModal(@image.Id, '@image.Url', '@System.Web.HttpUtility.JavaScriptStringEncode(image.Title)')"
                             class="w-full px-3 py-1.5 rounded-md bg-sky-600 text-white text-xs font-medium hover:bg-sky-700 transition-colors">
@@ -44,10 +44,10 @@
     </div>
 
     <!-- Pagination -->
-    <div class="mt-8 flex items-center justify-between text-sm text-slate-600 bg-white rounded-lg shadow-sm border border-slate-100 p-4">
+    <div class="mt-8 flex items-center justify-between text-sm text-slate-600 bg-white dark:bg-slate-800 rounded-lg shadow-sm p-4">
         <div>
             <span>Page <strong>@Model.PageNumber</strong> of <strong>@Model.TotalPages</strong></span>
-            <span class="text-slate-400 mx-2">|</span>
+            <span class="text-slate-400 dark:text-slate-300 mx-2">|</span>
             <span>Showing <strong>@Model.Images.Count</strong> of <strong>@Model.TotalCount</strong> images</span>
         </div>
         <div class="flex gap-2">
@@ -56,7 +56,7 @@
                 <a asp-page="./Index" 
                    asp-route-pageNumber="@(Model.PageNumber - 1)" 
                    asp-route-pageSize="@Model.PageSize"
-                   class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+                   class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-colors font-medium">
                     ← Previous
                 </a>
             }
@@ -65,7 +65,7 @@
                 <a asp-page="./Index" 
                    asp-route-pageNumber="@(Model.PageNumber + 1)" 
                    asp-route-pageSize="@Model.PageSize"
-                   class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+                   class="px-3 py-1.5 rounded-md border border-slate-300 text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-colors font-medium">
                     Next →
                 </a>
             }
@@ -81,12 +81,12 @@ else
 
 <!-- Image Modal -->
 <div id="imageModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
-    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+    <div class="flex items-center bg-white dark:bg-slate-800 justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
         <!-- Backdrop -->
-        <div onclick="closeImageModal()" class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+        <div onclick="closeImageModal()" class="fixed inset-0 bg-slate-900 bg-opacity-50 transition-opacity"></div>
 
         <!-- Modal content -->
-        <div class="relative inline-block align-bottom bg-white rounded-lg shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full sm:max-w-2xl">
+        <div class="relative inline-block align-bottom bg-white dark:bg-slate-800 rounded-lg shadow-xl transform transition-all sm:my-8 sm:align-middle sm:w-full sm:max-w-2xl">
             <!-- Close button -->
             <button type="button"
                     onclick="closeImageModal()"
@@ -97,13 +97,13 @@ else
             </button>
 
             <!-- Image content -->
-            <div class="bg-slate-50 p-6">
-                <img id="modalImage" src="" alt="" class="w-full h-auto rounded-lg object-cover max-h-96">
+            <div class="p-6 bg-white dark:bg-slate-800">
+                <img id="modalImage" src="" alt="image" class="w-full h-auto rounded-lg object-cover max-h-96">
             </div>
 
             <!-- Info section -->
-            <div class="bg-white px-6 py-4 border-t border-slate-100">
-                <h3 id="modalTitle" class="text-lg font-semibold text-slate-900 mb-4"></h3>
+            <div class="bg-white dark:bg-slate-800 px-6 py-4 border-t border-slate-100">
+                <h3 id="modalTitle" class="text-lg font-semibold text-slate-600 mb-4"></h3>
                 <div class="flex gap-3">
                     <button type="button"
                             onclick="copyImageUrl()"

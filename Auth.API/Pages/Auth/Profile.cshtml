@@ -4,9 +4,9 @@
     ViewData["Title"] = "Profile";
 }
 
-<div class="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+<div class="min-h-screen bg-white dark:bg-slate-800">
     <!-- Profile Header -->
-    <div class="bg-white border-b border-gray-200">
+    <div class="bg-white dark:bg-slate-800 border-b">
         <div class="max-w-4xl mx-auto px-6 py-12">
             <div class="flex flex-col md:flex-row items-start md:items-end gap-8">
                 <!-- Avatar -->
@@ -32,7 +32,7 @@
                 </div>
                 <!-- User Info -->
                 <div class="flex-1">
-                    <h1 class="text-3xl font-semibold text-gray-900 mb-1">
+                    <h1 class="text-3xl font-semibold capitalize text-gray-900 dark:text-slate-400 mb-1">
                         @(Model.Profile?.Username ?? "User")
                     </h1>
                     <p class="text-gray-600 mb-4">Member since @(Model.Profile != null ? DateTime.UtcNow.Year : "—")</p>
@@ -68,24 +68,24 @@
                 <!-- Profile Details -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <!-- Account Information -->
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
-                        <h2 class="text-lg font-semibold text-gray-900 mb-6">Account Information</h2>
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-400 mb-6">Account Information</h2>
                         <dl class="space-y-5">
                             <div>
-                                <dt class="text-sm font-medium text-gray-600 mb-2">Username</dt>
-                                <dd class="text-base text-gray-900 font-medium">@Model.Profile.Username</dd>
+                                <dt class="text-sm font-medium text-gray-600  mb-2">Username</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-400 font-medium ">@Model.Profile.Username</dd>
                             </div>
                             <div>
-                                <dt class="text-sm font-medium text-gray-600 mb-2">Email</dt>
-                                <dd class="text-base text-gray-900 break-all">@Model.Profile.Email</dd>
+                                <dt class="text-sm font-medium text-gray-600  mb-2">Email</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-300 break-all">@Model.Profile.Email</dd>
                             </div>
                             <div>
                                 <dt class="text-sm font-medium text-gray-600 mb-2">First Name</dt>
-                                <dd class="text-base text-gray-900 break-all">@Model.Profile.FirstName</dd>
+                                <dd class="text-base text-gray-900 dark:text-gray-400 break-all">@Model.Profile.FirstName</dd>
                             </div>
                             <div>
                                 <dt class="text-sm font-medium text-gray-600 mb-2">Last Name</dt>
-                                <dd class="text-base text-gray-900 break-all">@Model.Profile.LastName</dd>
+                                <dd class="text-base text-gray-900 dark:text-gray-400 break-all">@Model.Profile.LastName</dd>
                             </div>
                             <div>
                                 <dt class="text-sm font-medium text-gray-600 mb-2">Account Status</dt>
@@ -100,50 +100,50 @@
                     </div>
 
                     <!-- Statistics -->
-                    <div class="bg-white rounded-xl border border-gray-200 p-6">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 p-6">
                         <h2 class="text-lg font-semibold text-gray-900 mb-6">Activity</h2>
                         <div class="space-y-5">
                             <dl>
                                 <dt class="text-sm font-medium text-gray-600 mb-2">Posts</dt>
-                                <dd class="text-2xl font-bold text-gray-900">@Model.Profile.UserStats.PostCount</dd>
+                                <dd class="text-2xl font-bold text-gray-900 dark:text-gray-400 ">@Model.Profile.UserStats.PostCount</dd>
                             </dl>
                             <dl>
                                 <dt class="text-sm font-medium text-gray-600 mb-2">Groups Joined</dt>
-                                <dd class="text-2xl font-bold text-gray-900">@Model.Profile.UserStats.GroupCount</dd>
+                                <dd class="text-2xl font-bold text-gray-900 dark:text-gray-400">@Model.Profile.UserStats.GroupCount</dd>
                             </dl>
                         </div>
                     </div>
                 </div>
 
                 <!-- Bio Section -->
-                <div class="bg-white rounded-xl border border-gray-200 p-6 mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Bio</h2>
-                    <p class="text-gray-600 text-sm leading-relaxed">
+                <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 p-6 mb-6">
+                    <h2 class="text-lg font-semibold text-gray-600 mb-4">Bio</h2>
+                    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
                         @Model.Profile.Bio
                     </p>
                 </div>
 
                 <!-- Preferences -->
-                <div class="bg-white rounded-xl border border-gray-200 p-6 mb-8">
+                <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 p-6 mb-8">
                     <div class="flex items-center justify-between mb-6">
-                        <h2 class="text-lg font-semibold text-gray-900">Preferences</h2>
+                        <h2 class="text-lg font-semibold text-gray-600">Preferences</h2>
                     </div>
                     <dl class="space-y-4 text-sm">
                         <div class="flex justify-between items-center">
-                            <dt class="text-gray-600">Email Notifications</dt>
-                            <dd class="text-gray-900 font-medium">@(Model.Profile.Preferences.EmailNotification == true ? "Enabled" : "Disabled")</dd>
+                            <dt class="text-gray-600 dark:text-gray-400">Email Notifications</dt>
+                            <dd class="text-gray-600 dark:text-gray-400 font-medium">@(Model.Profile.Preferences.EmailNotification == true ? "Enabled" : "Disabled")</dd>
                         </div>
                         <div class="flex justify-between items-center">
-                            <dt class="text-gray-600">Profile Visibility</dt>
-                            <dd class="text-gray-900 font-medium">@Model.Profile.Preferences.ProfileVisibility</dd>
+                            <dt class="text-gray-600 dark:text-gray-400">Profile Visibility</dt>
+                            <dd class="text-gray-600 dark:text-gray-400 font-medium">@Model.Profile.Preferences.ProfileVisibility</dd>
                         </div>
                     </dl>
                 </div>
 
                 <!-- Danger Zone -->
-                <div class="bg-white rounded-xl border border-red-200 p-6">
-                    <h2 class="text-lg font-semibold text-red-900 mb-4">Danger Zone</h2>
-                    <p class="text-sm text-gray-600 mb-4">Irreversible actions that may have serious consequences.</p>
+                <div class="bg-white dark:bg-slate-800 rounded-xl border border-red-200 p-6">
+                    <h2 class="text-lg font-semibold text-red-600 dark:text-gray-400 mb-4">Danger Zone</h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Irreversible actions that may have serious consequences.</p>
                     <button type="button" id="deleteAccountBtn"  class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium text-sm">
                         Delete Account
                     </button>
@@ -151,7 +151,7 @@
             </div>
 
             <!-- Edit Form (Hidden Initially) -->
-            <form id="editView" style="display: none;">
+            <form id="editView" style="display: none;" class="bg-white dark:bg-slate-800">
 
                 <div id="uiMessage" class="hidden mb-6 rounded-lg border px-4 py-3 text-sm transition-all duration-300">
                 <div class="flex items-center gap-3">
@@ -160,13 +160,13 @@
                 </div>
             </div>
           
-                <div class="bg-white rounded-xl border border-gray-200 p-8">
+                <div class="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 p-8">
                     <h2 class="text-2xl font-semibold text-gray-900 mb-8">Edit Profile</h2>
 
                     <div class="space-y-8">
                         <!-- Account Information Section -->
                         <div>
-                            <h3 class="text-lg font-semibold text-gray-900 mb-6">Account Information</h3>
+                            <h3 class="text-lg font-semibold text-gray-600 mb-6">Account Information</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label for="username" class="block  text-sm font-medium text-gray-700 mb-2">Username</label>

@@ -2,7 +2,7 @@ using Auth.API.Enums;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
-namespace Auth.API.Services;
+namespace Auth.API.Services.AuthService.Dtos;
 
 // Registration DTO
 public class RegisterDto

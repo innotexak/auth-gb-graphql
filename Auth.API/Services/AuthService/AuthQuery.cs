@@ -1,5 +1,6 @@
 using Auth.API.Entities;
 using Auth.API.Services.AuthService;
+using Auth.API.Services.AuthService.Dtos;
 using HotChocolate.Authorization;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;

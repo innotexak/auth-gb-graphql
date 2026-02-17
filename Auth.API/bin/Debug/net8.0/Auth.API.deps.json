@@ -18,7 +18,8 @@
           "Microsoft.EntityFrameworkCore": "7.0.18",
           "Microsoft.EntityFrameworkCore.SqlServer": "7.0.18",
           "Microsoft.EntityFrameworkCore.Tools": "7.0.18",
-          "Microsoft.IdentityModel.Tokens": "8.15.0"
+          "Microsoft.IdentityModel.Tokens": "8.15.0",
+          "stream-chat-net": "2.19.1"
         },
         "runtime": {
           "Auth.API.dll": {}
@@ -913,6 +914,17 @@
           }
         }
       },
+      "stream-chat-net/2.19.1": {
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.4"
+        },
+        "runtime": {
+          "lib/net6.0/stream-chat-net.dll": {
+            "assemblyVersion": "2.19.1.0",
+            "fileVersion": "2.19.1.0"
+          }
+        }
+      },
       "System.CodeDom/7.0.0": {
         "runtime": {
           "lib/net7.0/System.CodeDom.dll": {
@@ -1737,6 +1749,13 @@
       "sha512": "sha512-pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A==",
       "path": "newtonsoft.json/13.0.4",
       "hashPath": "newtonsoft.json.13.0.4.nupkg.sha512"
+    },
+    "stream-chat-net/2.19.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-DIdYzViEFMWvya3DpJs8gm+B+lssohIMGh2UW0o9ePtqUqRZCA+xZRvaKZomx5nXFyRHe9txyVs+i/3DyiZKzw==",
+      "path": "stream-chat-net/2.19.1",
+      "hashPath": "stream-chat-net.2.19.1.nupkg.sha512"
     },
     "System.CodeDom/7.0.0": {
       "type": "package",

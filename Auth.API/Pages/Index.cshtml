@@ -32,51 +32,51 @@
 
             <!-- Quick Stats -->
             <div class="grid grid-cols-3 gap-4">
-                <div class="bg-slate-100 rounded-lg p-4">
+                <div class="bg-white dark:bg-slate-800 shadow-lg rounded-lg p-4">
                     <div class="text-2xl font-bold text-sky-600">1000+</div>
-                    <div class="text-sm text-slate-600">Active Users</div>
+                    <div class="text-sm text-slate-900 dark:text-gray-200">Active Users</div>
                 </div>
-                <div class="bg-slate-100 rounded-lg p-4">
+                <div class="bg-white dark:bg-slate-800 shadow-lg rounded-lg p-4">
                     <div class="text-2xl font-bold text-sky-600">5000+</div>
-                    <div class="text-sm text-slate-600">Posts Shared</div>
+                    <div class="text-sm text-slate-900 dark:text-gray-200">Posts Shared</div>
                 </div>
-                <div class="bg-slate-100 rounded-lg p-4">
+                <div class="bg-white dark:bg-slate-800 shadow-lg rounded-lg p-4">
                     <div class="text-2xl font-bold text-sky-600">24/7</div>
-                    <div class="text-sm text-slate-600">Support</div>
+                    <div class="text-sm text-slate-900 dark:text-gray-200">Support</div>
                 </div>
             </div>
         </div>
 
         <!-- Right Feature Cards -->
-        <div class="space-y-4">
-            <div class="bg-white shadow-lg rounded-xl p-6 border border-slate-100 hover:shadow-xl transition">
+        <div class="space-y-4 ">
+            <div class="bg-white dark:bg-slate-800 shadow-lg rounded-xl p-6  border-slate-500 hover:shadow-xl transition">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-10 h-10 bg-sky-100 rounded-lg flex items-center justify-center">
                         <i class="fas fa-pen text-sky-600"></i>
                     </div>
-                    <h3 class="font-semibold text-slate-900">Share Posts</h3>
+                    <h3 class="font-semibold text-slate-900 dark:text-gray-200">Share Posts</h3>
                 </div>
-                <p class="text-sm text-slate-600">Create, edit, and delete posts. Engage with your community through thoughts and ideas.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Create, edit, and delete posts. Engage with your community through thoughts and ideas.</p>
             </div>
 
-            <div class="bg-white shadow-lg rounded-xl p-6 border border-slate-100 hover:shadow-xl transition">
+            <div class="bg-white dark:bg-slate-800 shadow-lg rounded-xl p-6 border-slate-500 hover:shadow-xl transition">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
                         <i class="fas fa-comments text-emerald-600"></i>
                     </div>
-                    <h3 class="font-semibold text-slate-900">Direct Messages</h3>
+                    <h3 class="font-semibold text-slate-900 dark:text-gray-200 ">Direct Messages</h3>
                 </div>
-                <p class="text-sm text-slate-600">Send private messages to friends. Real-time chat with secure connections.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Send private messages to friends. Real-time chat with secure connections.</p>
             </div>
 
-            <div class="bg-white shadow-lg rounded-xl p-6 border border-slate-100 hover:shadow-xl transition">
+            <div class="bg-white dark:bg-slate-800 shadow-lg rounded-xl p-6 border-slate-500 hover:shadow-xl transition">
                 <div class="flex items-center gap-3 mb-3">
                     <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
                         <i class="fas fa-users text-purple-600"></i>
                     </div>
-                    <h3 class="font-semibold text-slate-900">Group Chats</h3>
+                    <h3 class="font-semibold text-slate-900 dark:text-gray-200">Group Chats</h3>
                 </div>
-                <p class="text-sm text-slate-600">Create and manage group conversations. Collaborate with multiple people at once.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-400">Create and manage group conversations. Collaborate with multiple people at once.</p>
             </div>
         </div>
     </div>
@@ -128,17 +128,17 @@
 
 <!-- Explore Sections -->
 <section id="sections" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-    <h2 class="text-3xl font-bold text-slate-900 mb-12 text-center">Explore TeiHub</h2>
+    <h2 class="text-3xl font-bold text-slate-900 dark:text-slate-200 mb-12 text-center">Explore TeiHub</h2>
     
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Posts Card -->
-        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition overflow-hidden border border-slate-100">
+        <div class="text-gray-500 dark:text-white rounded-xl shadow-md hover:shadow-sm transition overflow-hidden">
             <div class="bg-gradient-to-br from-sky-400 to-sky-600 h-32 flex items-center justify-center">
                 <i class="fas fa-newspaper text-white text-5xl opacity-80"></i>
             </div>
-            <div class="p-6">
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Posts Feed</h3>
-                <p class="text-slate-600 text-sm mb-4">Discover and share posts with the community. Create your own content.</p>
+            <div class="p-6 dark:bg-slate-800">
+                <h3 class="text-lg font-bold text-slate-700 dark:text-gray-200 mb-2">Posts Feed</h3>
+                <p class="text-slate-500 text-sm mb-4">Discover and share posts with the community. </p>
                 <a asp-page="/Posts/Index"
                    class="inline-flex items-center text-sky-600 font-semibold hover:text-sky-700 transition">
                     View Posts
@@ -148,13 +148,13 @@
         </div>
 
         <!-- Direct Messages Card -->
-        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition overflow-hidden border border-slate-100">
+        <div class="text-gray-500 dark:text-white rounded-xl shadow-md hover:shadow-sm transition overflow-hidden ">
             <div class="bg-gradient-to-br from-emerald-400 to-emerald-600 h-32 flex items-center justify-center">
                 <i class="fas fa-envelope text-white text-5xl opacity-80"></i>
             </div>
-            <div class="p-6">
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Direct Messages</h3>
-                <p class="text-slate-600 text-sm mb-4">Chat one-on-one with friends and colleagues privately.</p>
+            <div class="p-6 dark:bg-slate-800">
+                <h3 class="text-lg font-bold text-slate-700 dark:text-gray-200 mb-2">Direct Messages</h3>
+                <p class="text-slate-500 text-sm mb-4">Chat one-on-one with friends and colleagues privately.</p>
                 <a asp-page="/Dm/Chat"
                    class="inline-flex items-center text-emerald-600 font-semibold hover:text-emerald-700 transition">
                     Open Messages
@@ -164,13 +164,13 @@
         </div>
 
         <!-- Group Chat Card -->
-        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition overflow-hidden border border-slate-100">
+        <div class="text-gray-500 dark:text-white rounded-xl shadow-lg hover:shadow-xl transition overflow-hidden ">
             <div class="bg-gradient-to-br from-purple-400 to-purple-600 h-32 flex items-center justify-center">
                 <i class="fas fa-users text-white text-5xl opacity-80"></i>
             </div>
-            <div class="p-6">
-                <h3 class="text-lg font-bold text-slate-900 mb-2">Group Chat</h3>
-                <p class="text-slate-600 text-sm mb-4">Create groups and communicate with multiple people at once.</p>
+            <div class="p-6 dark:bg-slate-800">
+                <h3 class="text-lg font-bold text-slate-700 dark:text-gray-200 mb-2">Group Chat</h3>
+                <p class="text-slate-500 text-sm mb-4">Create groups and communicate with people.</p>
                 <a asp-page="/Group/Index"
                    class="inline-flex items-center text-purple-600 font-semibold hover:text-purple-700 transition">
                     Join Groups
@@ -180,13 +180,13 @@
         </div>
 
         <!-- Profile Card -->
-        <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition overflow-hidden border border-slate-100">
+        <div class="text-gray-500 dark:text-white rounded-xl shadow-md hover:shadow-sm transition overflow-hidden">
             <div class="bg-gradient-to-br from-amber-400 to-amber-600 h-32 flex items-center justify-center">
                 <i class="fas fa-user-circle text-white text-5xl opacity-80"></i>
             </div>
-            <div class="p-6">
-                <h3 class="text-lg font-bold text-slate-900 mb-2">My Profile</h3>
-                <p class="text-slate-600 text-sm mb-4">Manage your account, profile details, and preferences.</p>
+            <div class="p-6 dark:bg-slate-800">
+                <h3 class="text-lg font-bold text-slate-700 dark:text-gray-200 mb-2">My Profile</h3>
+                <p class="text-slate-500 text-sm mb-4">Manage your account, profile details, and preferences.</p>
                 <a asp-page="/Auth/Profile"
                    class="inline-flex items-center text-amber-600 font-semibold hover:text-amber-700 transition">
                     View Profile

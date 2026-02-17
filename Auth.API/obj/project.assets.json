@@ -1390,6 +1390,22 @@
           }
         }
       },
+      "stream-chat-net/2.19.1": {
+        "type": "package",
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.1"
+        },
+        "compile": {
+          "lib/net6.0/stream-chat-net.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/stream-chat-net.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "System.CodeDom/7.0.0": {
         "type": "package",
         "compile": {
@@ -3723,6 +3739,38 @@
         "packageIcon.png"
       ]
     },
+    "stream-chat-net/2.19.1": {
+      "sha512": "DIdYzViEFMWvya3DpJs8gm+B+lssohIMGh2UW0o9ePtqUqRZCA+xZRvaKZomx5nXFyRHe9txyVs+i/3DyiZKzw==",
+      "type": "package",
+      "path": "stream-chat-net/2.19.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE",
+        "README.md",
+        "lib/net45/stream-chat-net.dll",
+        "lib/net45/stream-chat-net.xml",
+        "lib/net46/stream-chat-net.dll",
+        "lib/net46/stream-chat-net.xml",
+        "lib/net47/stream-chat-net.dll",
+        "lib/net47/stream-chat-net.xml",
+        "lib/net48/stream-chat-net.dll",
+        "lib/net48/stream-chat-net.xml",
+        "lib/net5.0/stream-chat-net.dll",
+        "lib/net5.0/stream-chat-net.xml",
+        "lib/net6.0/stream-chat-net.dll",
+        "lib/net6.0/stream-chat-net.xml",
+        "lib/netstandard1.6/stream-chat-net.dll",
+        "lib/netstandard1.6/stream-chat-net.xml",
+        "lib/netstandard2.0/stream-chat-net.dll",
+        "lib/netstandard2.0/stream-chat-net.xml",
+        "lib/netstandard2.1/stream-chat-net.dll",
+        "lib/netstandard2.1/stream-chat-net.xml",
+        "nuget_logo.png",
+        "stream-chat-net.2.19.1.nupkg.sha512",
+        "stream-chat-net.nuspec"
+      ]
+    },
     "System.CodeDom/7.0.0": {
       "sha512": "GLltyqEsE5/3IE+zYRP5sNa1l44qKl9v+bfdMcwg+M9qnQf47wK3H0SUR/T+3N4JEQXF3vV4CSuuo0rsg+nq2A==",
       "type": "package",
@@ -4673,7 +4721,8 @@
       "Microsoft.EntityFrameworkCore >= 7.0.18",
       "Microsoft.EntityFrameworkCore.SqlServer >= 7.0.18",
       "Microsoft.EntityFrameworkCore.Tools >= 7.0.18",
-      "Microsoft.IdentityModel.Tokens >= 8.15.0"
+      "Microsoft.IdentityModel.Tokens >= 8.15.0",
+      "stream-chat-net >= 2.19.1"
     ]
   },
   "packageFolders": {
@@ -4774,6 +4823,10 @@
           "Microsoft.IdentityModel.Tokens": {
             "target": "Package",
             "version": "[8.15.0, )"
+          },
+          "stream-chat-net": {
+            "target": "Package",
+            "version": "[2.19.1, )"
           }
         },
         "imports": [
@@ -4795,7 +4848,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.309/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.311/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

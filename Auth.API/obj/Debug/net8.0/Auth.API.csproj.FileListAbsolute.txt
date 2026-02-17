@@ -74,6 +74,7 @@ C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Microsoft.SqlS
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Microsoft.Win32.SystemEvents.dll
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Mono.TextTemplating.dll
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\Newtonsoft.Json.dll
+C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\stream-chat-net.dll
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\System.CodeDom.dll
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\System.CommandLine.dll
 C:\Users\innocent.akuh\Desktop\GQDotnet\Auth.API\bin\Debug\net8.0\System.Configuration.ConfigurationManager.dll

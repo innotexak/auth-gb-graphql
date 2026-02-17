@@ -1,6 +1,7 @@
 ﻿using Auth.API.Data;
 using Auth.API.Entities;
 using Auth.API.Enums;
+using Auth.API.Services.AuthService.Dtos;
 using HotChocolate.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -63,9 +64,6 @@ namespace Auth.API.Services.DmService
             // 1. Identify the logged-in user
             var currentUserIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
                                      ?? user.FindFirst("sub")?.Value;
-
-
-            System.Diagnostics.Debug.WriteLine($"{conversationId}, conversationId");
             if (!Guid.TryParse(currentUserIdClaim, out Guid currentUserId) ||
                 !Guid.TryParse(conversationId, out Guid groupGuid))
             {

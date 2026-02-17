@@ -1,5 +1,5 @@
-wwwroot\js\dm-chat.js
 wwwroot\js\group-chat.js
+wwwroot\js\dm-chat.js
 wwwroot\js\index.js
 wwwroot\js\placeholder-image.js
 wwwroot\js\profile.js
