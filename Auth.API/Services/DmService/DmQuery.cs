@@ -57,9 +57,9 @@ namespace Auth.API.Services.DmService
 
         //fetch groups messages 
         public async Task<NormalResponseWithDataDto<List<DirectMessage>>> GetGroupMessagesAsync(
-    string conversationId,
-    ClaimsPrincipal user,
-    AuthDBContext db)
+            string conversationId,
+            ClaimsPrincipal user,
+            AuthDBContext db)
         {
             // 1. Identify the logged-in user
             var currentUserIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value

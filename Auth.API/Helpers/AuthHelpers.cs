@@ -32,12 +32,13 @@ namespace Auth.API.Helpers
             {
                 new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email)
+                new Claim(ClaimTypes.Email, user.Email),
+               
             };
 
             var secret = _configuration.GetValue<string>("AppSettings:JWT_SECRET")
                          ?? throw new InvalidOperationException("JWT Secret not found.");
-
+            Console.WriteLine(_configuration["AppSettings"]);
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
 

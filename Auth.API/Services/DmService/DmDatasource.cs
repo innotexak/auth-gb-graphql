@@ -2,6 +2,7 @@
 using Auth.API.Entities;
 using Auth.API.Enums;
 using Auth.API.Services.AuthService.Dtos;
+using Auth.API.Services.StreamService;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Security.Claims;
@@ -12,10 +13,12 @@ namespace Auth.API.Services.DmService
     public class DmDatasource
     {
         private readonly AuthDBContext _db;
+        private readonly IStreamService _streamService;
 
-        public DmDatasource(AuthDBContext db)
+        public DmDatasource(AuthDBContext db, IStreamService streamService)
         {
             _db = db;
+            _streamService = streamService;
         }
 
         // Find or create DM conversation between two users
@@ -52,7 +55,7 @@ namespace Auth.API.Services.DmService
             }
             catch (Exception ex)
             {
-              
+
                 return await _db.Conversations
                     .Include(c => c.Participants)
                     .FirstOrDefaultAsync(c =>
@@ -156,7 +159,7 @@ namespace Auth.API.Services.DmService
             {
                 Id = Guid.NewGuid(),
                 Type = ConversationType.Group,
-                CreatedAt= DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow
             };
 
             _db.Conversations.Add(conversation);
@@ -298,7 +301,7 @@ namespace Auth.API.Services.DmService
                 .Where(p => p.ConversationId == conversationId)
                 .Select(p => new ChatUser
                 {
-                    Id=p.UserId,
+                    Id = p.UserId,
                     Email = p.User.Email,
                     Username = p.User.Username
                 })
@@ -352,6 +355,56 @@ namespace Auth.API.Services.DmService
                 StatusCode = 200,
                 Data = groups
             };
+        }
+
+
+        public async Task<ChatTokenResponse> GenerateChatToken(string currentUserId)
+        {
+
+
+            var userGuid = Guid.Parse(currentUserId);
+
+            var userDetail = await _db.Users
+                .Where(u => u.Id == userGuid)
+                .Select(u => new
+                {
+                    u.Id,
+                    u.Username,
+                    u.Avatar
+                })
+
+                .FirstOrDefaultAsync();
+
+            if (userDetail == null)
+                throw new Exception("User not found");
+
+            var token = _streamService.GenerateUserToken(userDetail.Id);
+            return new ChatTokenResponse
+            {
+                Token = token,
+                Username = userDetail.Username,
+                UserId = userDetail.Id.ToString(),
+                Avatar = userDetail.Avatar,
+            };
+        }
+
+        public async Task<InitMemberResponse> InitializeMemberForChat(string UserId, string? Role)
+        {
+            var userGuid = Guid.Parse(UserId);
+
+            Console.WriteLine($"UserId error {userGuid}");
+            var user = await _db.Users
+                .Where(u => u.Id == userGuid)
+                .Select(u => new
+                {
+                    u.Id,
+                    u.Username,
+                })
+                .FirstOrDefaultAsync();
+
+            Console.WriteLine($"uSER DETAILS{user}");
+
+            return await _streamService.CreateOrUpdateUserAsync(user.Id, user.Username, Role);
         }
     }
 }

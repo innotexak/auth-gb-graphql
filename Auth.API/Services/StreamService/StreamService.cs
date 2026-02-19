@@ -1,4 +1,5 @@
 ﻿
+using Auth.API.Services.DmService;
 using StreamChat.Clients;
 using StreamChat.Models;
 
@@ -20,14 +21,24 @@ namespace Auth.API.Services.StreamService
                 _logger = logger;
             }
 
-        public async Task CreateOrUpdateUserAsync(Guid userId, string name)
+        public async Task<InitMemberResponse> CreateOrUpdateUserAsync(Guid userId, string name, string? role)
         {
             var userClient = _factory.GetUserClient();
-            await userClient.UpsertAsync(new UserRequest
+             await userClient.UpsertAsync(new UserRequest
             {
                 Id = userId.ToString(),
-                Name = name
+                Name = name,
+                Role   = role,
+                
             });
+
+            return new InitMemberResponse
+            {
+                UserId = userId.ToString(),
+                UserName = name,
+                Role = role
+            };
+
         }
 
         public string GenerateUserToken(Guid userId)

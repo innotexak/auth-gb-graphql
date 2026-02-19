@@ -106,3 +106,11 @@ public class LogoutResponseDto
 {
     public string Message { get; set; } = "Logged out successfully";
 }
+
+public class ChatTokenResponse
+{
+    public string Token { get; set; }
+    public string UserId { get; set; }
+    public string Username { get; set; }
+    public string? Avatar { get; set; }
+}
