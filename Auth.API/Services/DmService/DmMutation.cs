@@ -1,160 +1,181 @@
-﻿    using Auth.API.Entities;
-    using HotChocolate.Subscriptions;
-    using System.Security.Claims;
-    using static Auth.API.Services.DmService.DmDTOs;
+﻿using Auth.API.Entities;
+using Auth.API.Services.AuthService.Dtos;
+using HotChocolate.Authorization;
+using HotChocolate.Subscriptions;
+using System.Security.Claims;
+using static Auth.API.Services.DmService.DmDTOs;
+using GqlAuth = HotChocolate.Authorization.AuthorizeAttribute;
 
-    namespace Auth.API.Services.DmService
+namespace Auth.API.Services.DmService
     {
-        [ExtendObjectType(Name = "Mutation")]
-        public class DmMutation
-        {
-            public async Task<DirectMessage> SendDirectMessageAsync(
-                string receiverId,
-                string message,
-                ClaimsPrincipal user,
-                [Service] DmDatasource datasource,
-                [Service] ITopicEventSender eventSender
-            )
-            {
-                var senderIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                                    ?? user.FindFirst("sub")?.Value;
+        [ExtendObjectType("Mutation")]
 
-                if (string.IsNullOrEmpty(senderIdClaim))
+    public class DmMutation
+            {
+        [Authorize]
+        public async Task<DirectMessage> SendDirectMessageAsync(
+                    string receiverId,
+                    string message,
+                    ClaimsPrincipal user,
+                    [Service] DmDatasource datasource,
+                    [Service] ITopicEventSender eventSender
+                )
                 {
-                    throw new UnauthorizedAccessException("User not authenticated.");
-                }
+                    var senderIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                                        ?? user.FindFirst("sub")?.Value;
 
-                Guid senderId = Guid.Parse(senderIdClaim);
-                Guid rId = Guid.Parse(receiverId);
-
-                var conversation = await datasource.GetOrCreateConversationAsync(
-                    senderId,
-                    rId
-                );
-
-                var dm = await datasource.SaveMessageAsync(
-                    conversation.Id,
-                    senderId,
-                    message
-                );
-         
-                await eventSender.SendAsync(
-                    $"MessageSent_{conversation.Id}",
-                    dm
-                );
-
-                return dm;
-            }
-
-
-            public async Task<NormalResponseDto> SendGroupMessageAsync(
-                Guid conversationId,
-                string message,
-                ClaimsPrincipal user,
-                [Service] DmDatasource datasource,
-                [Service] ITopicEventSender eventSender
-            )
-            {
-                var senderIdClaim =
-                    user.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-                    user.FindFirst("sub")?.Value;
-
-                if (string.IsNullOrWhiteSpace(senderIdClaim))
-                    throw new UnauthorizedAccessException("User not authenticated.");
-
-                var senderId = Guid.Parse(senderIdClaim);
-
-                // ✅ 1. Verify user is a group member
-                var isMember = await datasource.IsConversationMemberAsync(
-                    conversationId,
-                    senderId
-                );
-
-                if (!isMember)
-                    throw new GraphQLException("You are not a member of this group.");
-
-                // ✅ 2. Save message
-                var messageEntity = await datasource.SendGroupMessageAsync(
-                    conversationId,
-                    senderId,
-                    message
-                );
-
-                // ✅ 3. Publish to group subscribers
-                await eventSender.SendAsync(
-                    $"MessageSent_{conversationId}",
-                    messageEntity
-                );
-
-                return new NormalResponseDto {Message="Message sent", StatusCode=201 }
-            ;
-            }
-
-            public async Task<bool> SetTypingAsync(
-               Guid conversationId,
-               bool isTyping,
-               ClaimsPrincipal user,
-               [Service] ITopicEventSender eventSender
-           )
-           {
-                    var userIdClaim =
-                        user.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-                        user.FindFirst("sub")?.Value;
-
-                    if (string.IsNullOrEmpty(userIdClaim))
+                    if (string.IsNullOrEmpty(senderIdClaim))
                     {
-                        throw new UnauthorizedAccessException();
+                        throw new UnauthorizedAccessException("User not authenticated.");
                     }
 
-                    var typingEvent = new TypingEvent
-                    {
-                        ConversationId = conversationId,
-                        UserId = Guid.Parse(userIdClaim),
-                        IsTyping = isTyping
-                    };
+                    Guid senderId = Guid.Parse(senderIdClaim);
+                    Guid rId = Guid.Parse(receiverId);
 
-                    await eventSender.SendAsync(
-                        $"Typing_{conversationId}",
-                        typingEvent
+                    var conversation = await datasource.GetOrCreateConversationAsync(
+                        senderId,
+                        rId
                     );
 
-                    return true;
-           }
+                    var dm = await datasource.SaveMessageAsync(
+                        conversation.Id,
+                        senderId,
+                        message
+                    );
+         
+                    await eventSender.SendAsync(
+                        $"MessageSent_{conversation.Id}",
+                        dm
+                    );
 
+                    return dm;
+                }
 
-            public async Task<NormalResponseDto> CreateUserGroup(
-                GroupInputDto input,
-                ClaimsPrincipal user,
-                [Service] DmDatasource datasource
+        [Authorize]
+        public async Task<NormalResponseDto> SendGroupMessageAsync(
+                    Guid conversationId,
+                    string message,
+                    ClaimsPrincipal user,
+                    [Service] DmDatasource datasource,
+                    [Service] ITopicEventSender eventSender
                 )
-            {
-             return await datasource.CreateUserGroupAsync(input, user);
-
-            }
-
-
-            //Add user to group
-            public async Task<NormalResponseDto> AddUserToGroupChat(
-                Guid conversationId, 
-                Guid newUserId, 
-                ClaimsPrincipal user,
-                [Service] DmDatasource datasource)
-            {
-
-
-
-                var adminId =
+                {
+                    var senderIdClaim =
                         user.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
                         user.FindFirst("sub")?.Value;
-                if (string.IsNullOrWhiteSpace(adminId))
+
+                    if (string.IsNullOrWhiteSpace(senderIdClaim))
+                        throw new UnauthorizedAccessException("User not authenticated.");
+
+                    var senderId = Guid.Parse(senderIdClaim);
+
+                    // ✅ 1. Verify user is a group member
+                    var isMember = await datasource.IsConversationMemberAsync(
+                        conversationId,
+                        senderId
+                    );
+
+                    if (!isMember)
+                        throw new GraphQLException("You are not a member of this group.");
+
+                    // ✅ 2. Save message
+                    var messageEntity = await datasource.SendGroupMessageAsync(
+                        conversationId,
+                        senderId,
+                        message
+                    );
+
+                    // ✅ 3. Publish to group subscribers
+                    await eventSender.SendAsync(
+                        $"MessageSent_{conversationId}",
+                        messageEntity
+                    );
+
+                    return new NormalResponseDto {Message="Message sent", StatusCode=201 }
+                ;
+                }
+        [Authorize]
+        public async Task<bool> SetTypingAsync(
+                   Guid conversationId,
+                   bool isTyping,
+                   ClaimsPrincipal user,
+                   [Service] ITopicEventSender eventSender
+               )
+               {
+                        var userIdClaim =
+                            user.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+                            user.FindFirst("sub")?.Value;
+
+                        if (string.IsNullOrEmpty(userIdClaim))
+                        {
+                            throw new UnauthorizedAccessException();
+                        }
+
+                        var typingEvent = new TypingEvent
+                        {
+                            ConversationId = conversationId,
+                            UserId = Guid.Parse(userIdClaim),
+                            IsTyping = isTyping
+                        };
+
+                        await eventSender.SendAsync(
+                            $"Typing_{conversationId}",
+                            typingEvent
+                        );
+
+                        return true;
+               }
+
+        [Authorize]
+        public async Task<NormalResponseDto> CreateUserGroup(
+                    GroupInputDto input,
+                    ClaimsPrincipal user,
+                    [Service] DmDatasource datasource
+                    )
                 {
-                    throw new GraphQLException("You must login first for this action");
+                 return await datasource.CreateUserGroupAsync(input, user);
 
                 }
-                return  await datasource.AddGroupMemberAsync(conversationId, new Guid(adminId), newUserId);
 
+
+        //Add user to group
+        [Authorize]
+        public async Task<NormalResponseDto> AddUserToGroupChat(
+                    Guid conversationId, 
+                    List<Guid> newUserId, 
+                    ClaimsPrincipal user,
+                    [Service] DmDatasource datasource)
+                {
+                    var adminId =
+                            user.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+                            user.FindFirst("sub")?.Value;
+                    if (string.IsNullOrWhiteSpace(adminId))
+                    {
+                        throw new GraphQLException("You must login first for this action");
+
+                    }
+                    return  await datasource.AddGroupMembersAsync(conversationId, new Guid(adminId), newUserId);
+
+                }
+        [Authorize]
+        public async Task<ChatTokenResponse> GetChatDetails([Service] DmDatasource datasource, ClaimsPrincipal user)
+                {
+                var userId =
+                          user.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+                          user.FindFirst("sub")?.Value;
+                Console.WriteLine("Auth UserId: " + userId);
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    throw new UnauthorizedAccessException("You must login first for this action");
+
+                }
+                return await datasource.GenerateChatToken(userId); 
+                }
+        [Authorize]
+        public async Task<InitMemberResponse> InitialiMemberForChat([Service] DmDatasource datasource, string UserId, string? Role)
+                {
+                    return await datasource.InitializeMemberForChat(UserId, Role);  
+                }
             }
-
-         
-        }
     }

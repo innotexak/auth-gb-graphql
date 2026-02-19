@@ -1,7 +1,8 @@
 using Auth.API.Enums;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
-namespace Auth.API.Services;
+namespace Auth.API.Services.AuthService.Dtos;
 
 // Registration DTO
 public class RegisterDto
@@ -48,20 +49,18 @@ public class ProfileDto
 
 }
 
-    public class UserStatistics
-    {
+public class UserStatistics 
+{
     public int PostCount { get; set; } = 0;
     public int GroupCount { get; set; } = 0;
-    }
+} 
 
 public class PrefereceDto
 {
-    public ProfileVisibilityEnum ProfileVisibility { get; set; } = ProfileVisibilityEnum.Public;
-    public bool EmailNotification { get; set; } = true;
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public ProfileVisibilityEnum? ProfileVisibility { get; set; } = ProfileVisibilityEnum.Public;
+    public bool? EmailNotification { get; set; } = true;
 }
-
-
-
 
 public class ProfileUpdateDto
 {
@@ -88,7 +87,7 @@ public class NormalResponseDto
 
 public class NormalResponseWithDataDto<T>
 {
-    public required string Message { get; set; }
+    public  string Message { get; set; }
     public int? StatusCode { get; set; } = 200;
     public T? Data { get; set; }
 }
@@ -106,4 +105,12 @@ public class ChatUser
 public class LogoutResponseDto
 {
     public string Message { get; set; } = "Logged out successfully";
+}
+
+public class ChatTokenResponse
+{
+    public string Token { get; set; }
+    public string UserId { get; set; }
+    public string Username { get; set; }
+    public string? Avatar { get; set; }
 }

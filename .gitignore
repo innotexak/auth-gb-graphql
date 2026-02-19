@@ -1,0 +1,9 @@
+# .NET build output
+bin/
+obj/
+
+# Google credentials (ignore everywhere)
+google-service-account.json
+**/google-service-account.json
+# Visual Studio cache
+.vs/

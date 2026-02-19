@@ -1,9 +1,7 @@
-﻿using Auth.API.Services;
-using Auth.API.Services.DmService;
+﻿using Auth.API.Services.DmService;
 using Auth.API.Services.AuthService;
-using Auth.API.Services.DmService;
 using Auth.API.Services.PostService;
-
+using Auth.API.Services.ExternalImages;
 
 namespace Auth.API.Modules
 {
@@ -15,6 +13,7 @@ namespace Auth.API.Modules
         typeof(AuthQuery),
         typeof(PostQuery),
         typeof(DmQuery),
+        typeof(ExternalImagesQuery),
             // Add more modules here
         };
 

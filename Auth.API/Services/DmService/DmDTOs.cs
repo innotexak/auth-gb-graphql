@@ -4,7 +4,7 @@ using System.Reflection;
 
 namespace Auth.API.Services.DmService
 {
-    public class DmDTOs
+    public partial class DmDTOs
     {
 
         public class UserDto
@@ -17,13 +17,6 @@ namespace Auth.API.Services.DmService
         public class AllUsersData
         {
             public List<UserDto> AllUsers { get; set; } = new();
-        }
-
-        public class TypingEvent
-        {
-            public Guid ConversationId { get; set; }
-            public Guid UserId { get; set; }
-            public bool IsTyping { get; set; }
         }
 
 
@@ -41,18 +34,18 @@ namespace Auth.API.Services.DmService
         public class GroupRespondeDto
         {
             public Guid Id { get; set; }
-            public  string Title { get; set; }
-            public  string Description { get; set; }
+            public string Title { get; set; }
+            public string Description { get; set; }
 
-            public GroupStatus Status { get; set; } 
+            public GroupStatus Status { get; set; }
 
-            public  Guid UserId { get; set; }
+            public Guid UserId { get; set; }
 
             public User? User { get; set; }
 
         }
 
-     
+
 
     }
 }

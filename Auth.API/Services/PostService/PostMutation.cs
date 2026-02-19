@@ -1,10 +1,11 @@
 ﻿using Auth.API.Entities;
 using HotChocolate;
 using Auth.API.Services.PostService;
+using Auth.API.Services.AuthService.Dtos;
 
 namespace Auth.API.Services.PostService
 {
-    [ExtendObjectType(Name = "Mutation")]
+    [ExtendObjectType("Mutation")]
     public class PostMutation
     {
         public Task<NormalResponseWithDataDto<PostResponseDto>> CreatePost(CreatePostDto input, [Service] PostDatasource postDatasource)

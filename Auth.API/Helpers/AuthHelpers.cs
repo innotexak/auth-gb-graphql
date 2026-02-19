@@ -1,11 +1,8 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Auth.API.Entities;
-using Microsoft.AspNetCore.Http;
-using System.Net.Http;
 
 namespace Auth.API.Helpers
 {
@@ -25,7 +22,7 @@ namespace Auth.API.Helpers
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
             _httpContextAccessor = httpContextAccessor;
-            _authCookieName = "xx-auth-cookie";
+            _authCookieName =  configuration["AppSettings:COOKIENAME"]!;
         }
 
         #region JWT Logic (Mobile)
@@ -35,12 +32,13 @@ namespace Auth.API.Helpers
             {
                 new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Email)
+                new Claim(ClaimTypes.Email, user.Email),
+               
             };
 
             var secret = _configuration.GetValue<string>("AppSettings:JWT_SECRET")
                          ?? throw new InvalidOperationException("JWT Secret not found.");
-
+            Console.WriteLine(_configuration["AppSettings"]);
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512);
 
@@ -87,5 +85,29 @@ namespace Auth.API.Helpers
             return _httpContextAccessor?.HttpContext?.Request.Cookies.ContainsKey(_authCookieName) ?? false;
         }
         #endregion
+
+
+        #region Logout Logic
+        public void Logout()
+        {
+            if (_httpContextAccessor?.HttpContext == null)
+                return;
+
+            var context = _httpContextAccessor.HttpContext;
+
+            // Delete auth cookie
+            context.Response.Cookies.Delete(_authCookieName, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = context.Request.IsHttps,
+                SameSite = SameSiteMode.Strict,
+                Path = "/"
+            });
+
+            // Optional: clear ClaimsPrincipal
+            context.User = new ClaimsPrincipal(new ClaimsIdentity());
+        }
+        #endregion
+
     }
 }

@@ -3,134 +3,139 @@ using Auth.API.Entities;
 using Auth.API.Enums;
 using Auth.API.ErrorHandling.Exceptions;
 using Auth.API.Helpers;
+using Azure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using Auth.API.Entities;
+using Auth.API.Services.AuthService.Dtos;
 
 namespace Auth.API.Services.AuthService
 {
+
+
     public class AuthDatasource
     {
         private readonly AuthDBContext _dbContext;
         private readonly PasswordHasher<User> _passwordHasher;
-        private readonly IConfiguration _configuration;
+        private readonly ILogger<AuthDatasource> __authLogger;
+        private readonly IHttpContextAccessor _httpContext;
+        private readonly AuthHelpers _authHelpers;
+        private readonly ITokenService _tokenService;
 
-
-        public AuthDatasource(AuthDBContext dbContext, IConfiguration configuration)
+        public AuthDatasource(
+            AuthDBContext dbContext,
+            ILogger<AuthDatasource> authLogger,
+            IHttpContextAccessor httpContext,
+            AuthHelpers authHelpers,
+            ITokenService tokenService
+            
+            )
         {
             _dbContext = dbContext;
             _passwordHasher = new PasswordHasher<User>();
-            _configuration = configuration;
+            __authLogger = authLogger;
+            _httpContext = httpContext;
+            _authHelpers= authHelpers;
+            _tokenService = tokenService;
+
         }
 
-        public async Task<NormalResponseDto> RegisterUserAsync(RegisterDto input, CancellationToken cancellationToken)
+        public async Task<NormalResponseDto> RegisterUserAsync(
+           RegisterDto input,
+           CancellationToken cancellationToken)
         {
-            // Check if username or email already exists
-            if (await _dbContext.Users.AnyAsync(u => u.Username == input.Username || u.Email == input.Email, cancellationToken))
+            if (await _dbContext.Users.AnyAsync(
+                u => u.Username == input.Username || u.Email == input.Email,
+                cancellationToken))
             {
-                return new NormalResponseDto { Message = "Username or Email already exists", StatusCode = 400 };
+                return new NormalResponseDto
+                {
+                    Message = "Username or Email already exists",
+                    StatusCode = 400
+                };
             }
 
-            var user = new User
+            try
             {
-                Id = Guid.NewGuid(),
-                Username = input.Username,
-                Email = input.Email
-            };
-
-            user.Password = _passwordHasher.HashPassword(user, input.Password);
-
-            _dbContext.Users.Add(user);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return new NormalResponseDto
-            {
-                Message = "User registered successfully",
-                StatusCode = 201
-            };
-        }
-
-        private string GenerateRefreshToken()
-        {
-            var randomNumber = new byte[32];
-            using var ring = RandomNumberGenerator.Create();
-            ring.GetBytes(randomNumber);
-            return Convert.ToBase64String(randomNumber);
-        }
-
-        public async Task<TokenResponseDto> CreateRefreshTokens(User user)
-        {
-            return new TokenResponseDto
-            {
-                AccessToken = new AuthHelpers(_configuration).CreateToken(user),
-                RefreshToken = await GenerateAndSaveRefreshTokenAsync(user)
-            };
+                var userId = Guid.NewGuid();
 
 
-        }
-
-        private async Task<string> GenerateAndSaveRefreshTokenAsync(User user)
-        {
-            var tokens = await _dbContext.Authentication
-                .Where(a => a.UserId == user.Id)
-                .OrderBy(a => a.RefreshTokenExpiryTime)
-                .ToListAsync();
-
-            var newRefreshToken = GenerateRefreshToken();
-            var expiry = DateTime.UtcNow.AddDays(7);
-
-            if (tokens.Count < 2)
-            {
-                // Create new token
-                var authentication = new Auth.API.Entities.Authentication
+          
+                var user = new User
                 {
-                    UserId = user.Id,
-                    Role = "User",
-                    RefreshToken = newRefreshToken,
-                    RefreshTokenExpiryTime = expiry
+                    Id = userId,
+                    Username = input.Username,
+                    Email = input.Email,
+                    Avatar = "default-avatar.png",
+                    Bio = "I am a staff",
+
+                    Preferences = new UserPreferences
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = userId, 
+                        ProfileVisibility = ProfileVisibilityEnum.Public,
+                        EmailNotification = true
+                    },
+
+                    Authentication = new Authentication
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = userId, // 🔑 explicit FK
+                        Role = "User"
+                    }
                 };
 
-                _dbContext.Authentication.Add(authentication);
+                user.Password = _passwordHasher.HashPassword(user, input.Password);
+
+                _dbContext.Users.Add(user);
+                await _dbContext.SaveChangesAsync(cancellationToken);
+
+                return new NormalResponseDto
+                {
+                    Message = "User registered successfully",
+                    StatusCode = 201
+                };
             }
-            else
+            catch (DbUpdateException ex)
             {
-                // Update the oldest token
-                var tokenToUpdate = tokens.First();
-
-                tokenToUpdate.RefreshToken = newRefreshToken;
-                tokenToUpdate.RefreshTokenExpiryTime = expiry;
-
-                _dbContext.Authentication.Update(tokenToUpdate);
+                throw new GraphQLException(
+                    $"Database error: {ex.InnerException?.Message ?? ex.Message}");
             }
-
-            await _dbContext.SaveChangesAsync();
-            return newRefreshToken;
-        }
-        private async Task<User?> ValidateRefreshTokenAsync(
-                Guid userId,
-                string refreshToken)
-        {
-            var auth = await _dbContext.Authentication
-                .Include(a => a.User)
-                .FirstOrDefaultAsync(a =>
-                    a.UserId == userId &&
-                    a.RefreshToken == refreshToken &&
-                    a.RefreshTokenExpiryTime > DateTime.UtcNow
-                );
-
-            return auth?.User;
         }
 
-        public async Task<User?> LoginUserAsync(LoginDto input, CancellationToken cancellationToken)
+        //validate refreshtoken
+        public async Task<TokenResponseDto> ValidateAndIssueFreshTokens(Guid userId, string refreshToken)
         {
+            
+            var validatedUser = await _tokenService.ValidateRefreshTokenAsync(userId, refreshToken);
+            if (validatedUser == null)
+                throw new UnauthorizedAccessException("Invalid or expired refresh token");
+
+
+            return await _tokenService.GenerateTokens(validatedUser!);
+        }
+
+
+        //Login user
+        public async Task<NormalResponseWithDataDto<LoginResponseDto>> LoginUserAsync(
+            LoginDto input, 
+            bool isWeb, 
+            CancellationToken cancellationToken
+            )
+        {
+            var response = new NormalResponseWithDataDto<LoginResponseDto>();
             var user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username == input.Username);
 
             if (user == null)
             {
-                return null;
+                response.Message = "Invalid credentials";
+                response.StatusCode = 401;
+                response.Data = null;
+                return response;
             }
 
             var passwordVerificationResult = _passwordHasher.VerifyHashedPassword(user, user.Password, input.Password);
@@ -138,10 +143,36 @@ namespace Auth.API.Services.AuthService
             {
                 throw new UserInputException("Invalid password");
             }
-          return user;
+
+            //Cookie base Web login
+            if (isWeb)
+            {
+                var resultPayload = await SetCookieAndGetResponsePayloadAsync(user, _httpContext);
+                response.Message = "Login successfful. Cookie set";
+                response.StatusCode = 200;
+                response.Data = resultPayload;
+                return response;
+            }
+      
+                //Authorization base mobile app login (return user tokens and details)
+                var tokens =await  _tokenService.GenerateTokens(user);
+
+                response.Message = "Login successful";
+                response.StatusCode = 200;
+                response.Data = new LoginResponseDto
+                {
+                    Tokens = tokens,
+                    UserId = user.Id.ToString(),
+                    Username = user.Username,
+                    Email = user.Email
+                };
+
+                return response;
+             
         }
 
-        public async Task<LoginResponseDto> SetCookieAndGetResponsePayloadAsync(User user, HttpContext httpContext)
+        //Set cookie for web
+        public async Task<LoginResponseDto> SetCookieAndGetResponsePayloadAsync(User user, IHttpContextAccessor httpContext)
         {
 
       
@@ -154,7 +185,7 @@ namespace Auth.API.Services.AuthService
                 AllowRefresh = true
             };
 
-            await httpContext.SignInAsync(
+            await httpContext.HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
                 principal,
                 authProperties);
@@ -167,6 +198,7 @@ namespace Auth.API.Services.AuthService
             };
         }
 
+        //Logout user
         public async Task LogoutAsync(HttpContext httpContext)
         {
             await httpContext.SignOutAsync(
@@ -175,33 +207,19 @@ namespace Auth.API.Services.AuthService
 
         }
 
-        private ClaimsPrincipal GenerateClaimsPrincipal(User user)
-        {
-            var claims = new List<Claim>
-    {
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Name, user.Username),
-        new Claim(ClaimTypes.Email, user.Email),
-    };
 
-            var identity = new ClaimsIdentity(
-                claims,
-                CookieAuthenticationDefaults.AuthenticationScheme
-            );
 
-            return new ClaimsPrincipal(identity);
-        }
-
+        //User profile
         public async Task<ProfileDto> GetProfileAsync(string userId, CancellationToken cancellationToken)
         {
-            // Parse userId to Guid if stored as Guid in database
             if (!Guid.TryParse(userId, out var userGuid))
             {
                 throw new NotFoundException("Invalid user ID format");
             }
 
-            // Fetch user with related data
+            
             var user = await _dbContext.Users
+                .Include(u => u.Preferences)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Id == userGuid, cancellationToken);
 
@@ -210,30 +228,9 @@ namespace Auth.API.Services.AuthService
                 throw new NotFoundException("User not found");
             }
 
-            // Get user statistics (Posts count)
-            var postCount = await _dbContext.Posts
-                .AsNoTracking()
-                .CountAsync(p => p.UserId == userGuid, cancellationToken);
+            var postCount = await _dbContext.Posts.CountAsync(p => p.UserId == userGuid, cancellationToken);
+            var groupCount = await _dbContext.Groups.CountAsync(ug => ug.UserId == userGuid, cancellationToken);
 
-            // Get user statistics (Groups joined count)
-            var groupCount = await _dbContext.Groups
-                .AsNoTracking()
-                .CountAsync(ug => ug.UserId == userGuid, cancellationToken);
-
-            // Get user preferences
-
-            var preferences = new PrefereceDto
-            {
-                ProfileVisibility = user.Preferences != null
-            ? user.Preferences.ProfileVisibility
-            : ProfileVisibilityEnum.Public,
-
-                EmailNotification = user.Preferences != null
-            ? user.Preferences.EmailNotification
-            : true
-            };
-
-            // Return complete profile DTO
             return new ProfileDto
             {
                 Id = user.Id,
@@ -243,7 +240,11 @@ namespace Auth.API.Services.AuthService
                 LastName = user.LastName,
                 Bio = user.Bio,
                 Avatar = user.Avatar,
-                Preferences = preferences,
+                Preferences = new PrefereceDto
+                {
+                    ProfileVisibility = user.Preferences?.ProfileVisibility ?? ProfileVisibilityEnum.Public,
+                    EmailNotification = user.Preferences?.EmailNotification ?? true
+                },
                 UserStats = new UserStatistics
                 {
                     PostCount = postCount,
@@ -251,7 +252,8 @@ namespace Auth.API.Services.AuthService
                 }
             };
         }
-
+       
+        //Using listing
         public async Task<List<User>> GetAllUsersAsync(string? excludeUserId )
         {
             var query = _dbContext.Users.AsQueryable();
@@ -270,33 +272,70 @@ namespace Auth.API.Services.AuthService
 
 
         //Update user details
-        public async Task<NormalResponseDto> UpdateUserDetails(ProfileUpdateDto input, Guid userId)
+        public async Task<NormalResponseDto> UpdateUserDetails(
+            ProfileUpdateDto input,
+            Guid userId)
         {
-            var user = await _dbContext.Users.FindAsync(userId);
+            var user = await _dbContext.Users
+                .Include(u => u.Preferences) // 🔑 REQUIRED for 1:1 update
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
             if (user == null)
-                return new NormalResponseDto { Message = "User not found", StatusCode = 404 };
-
-            // Only update properties that are not null
-            if (input.FirstName != null) user.FirstName = input.FirstName;
-            if (input.LastName != null) user.LastName = input.LastName;
-            if (input.Avatar != null) user.Email = input.Avatar;
-            if(input.Bio != null) user.Bio = input.Bio;
-            if (input.Preferences != null) user.Preferences = input.Preferences;
-   
-
-            var entry = _dbContext.Entry(user);
-
-       
-            foreach (var prop in typeof(ProfileUpdateDto).GetProperties())
             {
-                var value = prop.GetValue(input);
-                if (value != null)
-                    entry.Property(prop.Name).IsModified = true;
+                return new NormalResponseDto
+                {
+                    Message = "User not found",
+                    StatusCode = 404
+                };
             }
 
-            await _dbContext.SaveChangesAsync();
+            // ===============================
+            // BASIC USER FIELDS
+            // ===============================
 
-            return new NormalResponseDto { Message = "Profile updated successfully", StatusCode = 200 };
+            if (!string.IsNullOrWhiteSpace(input.FirstName))
+                user.FirstName = input.FirstName;
+
+            if (!string.IsNullOrWhiteSpace(input.LastName))
+                user.LastName = input.LastName;
+
+            if (!string.IsNullOrWhiteSpace(input.Avatar))
+                user.Avatar = input.Avatar;
+
+            if (!string.IsNullOrWhiteSpace(input.Bio))
+                user.Bio = input.Bio;
+
+            // ===============================
+            // USER PREFERENCES (1:1)
+            // ===============================
+
+            if (input.Preferences != null)
+            {
+                // Only update what is allowed
+                user.Preferences.ProfileVisibility = ProfileVisibilityEnum.Public; 
+                user.Preferences.EmailNotification =(bool)(input.Preferences.EmailNotification == null
+                        ? true
+                        : input.Preferences.EmailNotification);
+            }
+
+            try
+            {
+                await _dbContext.SaveChangesAsync();
+
+                return new NormalResponseDto
+                {
+                    Message = "Profile updated successfully",
+                    StatusCode = 200
+                };
+            }
+            catch (DbUpdateException ex)
+            {
+                return new NormalResponseDto
+                {
+                    Message = ex.InnerException?.Message ?? "Database update error",
+                    StatusCode = 400
+                };
+            }
         }
 
         //Delete a user
@@ -311,6 +350,24 @@ namespace Auth.API.Services.AuthService
             }
 
             return new NormalResponseDto { Message = "User not found", StatusCode = 404 };
+        }
+
+
+
+
+        //claim
+        private ClaimsPrincipal GenerateClaimsPrincipal(User user)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Username),
+                new Claim(ClaimTypes.Email, user.Email),
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return new ClaimsPrincipal(identity);
         }
 
     }

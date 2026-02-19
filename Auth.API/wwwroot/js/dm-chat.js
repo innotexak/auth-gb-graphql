@@ -40,7 +40,10 @@
     }
 
     attachEventListeners() {
-        this.elements.sendBtn.addEventListener('click', (e) => this.handleSendMessage(e));
+        this.elements.dmForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.handleSendMessage();
+        });
         this.elements.backBtn.addEventListener('click', () => this.handleBackButton());
 
         this.elements.messageInput.addEventListener('input', () => {
@@ -67,13 +70,13 @@
 
         users.forEach(user => {
             const userItem = document.createElement('div');
-            userItem.className = 'flex items-center gap-3 px-4 py-3 hover:bg-slate-50 cursor-pointer transition-colors border-b border-slate-100 user-item';
+            userItem.className = 'flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors user-item';
             userItem.dataset.userId = user.id;
 
             userItem.innerHTML = `
                 <div class="flex-1 min-w-0">
-                    <div class="font-medium text-slate-900 text-sm truncate">${this.escapeHtml(user.username || user.email)}</div>
-                    <div class="text-xs text-slate-500 truncate">${this.escapeHtml(user.email)}</div>
+                    <div class="font-medium text-slate-500  text-sm truncate">${this.escapeHtml(user.username || user.email)}</div>
+                    <div class="text-xs text-slate-400  truncate">${this.escapeHtml(user.email)}</div>
                 </div>
             `;
 
@@ -122,12 +125,14 @@
             });
 
             const result = await res.json();
+
+            console.log({result})
             const messages = result.data?.messages || [];
 
             this.elements.chat.innerHTML = '';
 
             if (messages.length === 0) {
-                this.elements.chat.innerHTML = '<div class="text-center p-4 text-slate-400">No messages yet.</div>';
+                this.elements.chat.innerHTML = '<div class="text-center p-4 text-slate-400 dark:bg-slate-800">No messages yet.</div>';
             } else {
                 this.conversationId = messages[0].conversationId;
                 messages.forEach(msg => {
@@ -143,7 +148,7 @@
     }
 
     setupSubscription(conversationId) {
-        if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+        if (this.socket) {
             this.socket.close();
         }
 
@@ -152,16 +157,36 @@
 
         this.socket.onopen = () => {
             this.socket.send(JSON.stringify({ type: 'connection_init' }));
+
+            // 🔹 MESSAGE SUBSCRIPTION
+            this.socket.send(JSON.stringify({
+                id: 'message_sub',
+                type: 'subscribe',
+                payload: {
+                    query: `
+                subscription OnMessage($cId: UUID!) {
+                    onMessageSent(conversationId: $cId) {
+                        content
+                        senderId
+                        createdAt
+                    }
+                }`,
+                    variables: { cId: conversationId }
+                }
+            }));
+
+            // 🔹 TYPING SUBSCRIPTION
             this.socket.send(JSON.stringify({
                 id: 'typing_sub',
                 type: 'subscribe',
                 payload: {
-                    query: `subscription typing($cId: UUID!) {
-                        onUserTyping(conversationId: $cId) {
-                            isTyping
-                            userId
-                        }
-                    }`,
+                    query: `
+                subscription typing($cId: UUID!) {
+                    onUserTyping(conversationId: $cId) {
+                        isTyping
+                        userId
+                    }
+                }`,
                     variables: { cId: conversationId }
                 }
             }));
@@ -169,15 +194,29 @@
 
         this.socket.onmessage = (event) => {
             const msg = JSON.parse(event.data);
-            if (msg.type === 'next' && msg.id === 'typing_sub') {
+            if (msg.type !== 'next') return;
+
+            // 🔹 MESSAGE EVENT
+            if (msg.id === 'message_sub') {
+                const message = msg.payload.data.onMessageSent;
+
+                // Avoid duplicating your own message
+                if (String(message.senderId) !== String(this.currentUserId)) {
+                    this.appendMessageToChat(message.content, false);
+                    this.emitTyping(false);
+                }
+            }
+
+            // 🔹 TYPING EVENT
+            if (msg.id === 'typing_sub') {
                 const data = msg.payload.data.onUserTyping;
-                // Only show if it's the OTHER user typing in THIS chat
-                if (data.userId !== this.currentUserId) {
+                if (String(data.userId) !== String(this.currentUserId)) {
                     this.toggleTypingUI(data.isTyping);
                 }
             }
         };
     }
+
 
     toggleTypingUI(isTyping) {
         if (isTyping) {
@@ -196,7 +235,10 @@
         try {
             const res = await fetch('/graphql', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': this.getAntiforgeryToken()
+                },
                 body: JSON.stringify({
                     query: `
                     mutation($r: String!, $m: String!) {
@@ -279,6 +321,9 @@
         d.textContent = str;
         return d.innerHTML;
     }
+
+    getAntiforgeryToken() { return document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''; }
+
 }
 
 document.addEventListener('DOMContentLoaded', () => new DirectMessageChat());

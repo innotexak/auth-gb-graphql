@@ -1,5 +1,6 @@
 using Auth.API.Helpers;
 using Auth.API.Services;
+using Auth.API.Services.AuthService.Dtos;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.ComponentModel.DataAnnotations;
@@ -39,7 +40,7 @@ public class CreateModel : PageModel
     
         if (!_authHelpers.IsUserLoggedIn())
         {
-            ErrorMessage = "Please log in to view messages.";
+            ErrorMessage = "Please log in to create post.";
             return Page();
         }
 

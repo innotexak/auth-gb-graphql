@@ -1,6 +1,7 @@
 ﻿using Auth.API.Data;
 using Auth.API.Entities;
 using Auth.API.Enums;
+using Auth.API.Services.AuthService.Dtos;
 using HotChocolate.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -9,7 +10,7 @@ using static Auth.API.Services.DmService.DmDTOs;
 
 namespace Auth.API.Services.DmService
 {
-    [ExtendObjectType(Name = "Query")]
+    [ExtendObjectType("Query")]
     public class DmQuery
     {
 
@@ -56,16 +57,13 @@ namespace Auth.API.Services.DmService
 
         //fetch groups messages 
         public async Task<NormalResponseWithDataDto<List<DirectMessage>>> GetGroupMessagesAsync(
-    string conversationId,
-    ClaimsPrincipal user,
-    AuthDBContext db)
+            string conversationId,
+            ClaimsPrincipal user,
+            AuthDBContext db)
         {
             // 1. Identify the logged-in user
             var currentUserIdClaim = user.FindFirst(ClaimTypes.NameIdentifier)?.Value
                                      ?? user.FindFirst("sub")?.Value;
-
-
-            System.Diagnostics.Debug.WriteLine($"{conversationId}, conversationId");
             if (!Guid.TryParse(currentUserIdClaim, out Guid currentUserId) ||
                 !Guid.TryParse(conversationId, out Guid groupGuid))
             {

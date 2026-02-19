@@ -4,9 +4,9 @@
     ViewData["Title"] = "Register";
 }
 
-<div class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-lg shadow border border-slate-200 p-8">
-        <h1 class="text-3xl font-bold text-slate-900 mb-2">Create an account</h1>
+<div class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-xl shadow border-sm border-slate-700 p-8">
+        <h1 class="text-3xl font-bold text-slate-600 mb-2">Create an account</h1>
         <p class="text-slate-600 text-sm mb-6">
             Quickly get onboarded by filling the form below.
         </p>
@@ -27,23 +27,23 @@
 
         <form method="post" class="space-y-5">
             <div>
-                <label asp-for="Input.Username" class="block text-sm font-medium text-slate-900 mb-2"></label>
+                <label asp-for="Input.Username" class="block text-sm font-medium text-slate-900 dark:text-slate-300 mb-2"></label>
                 <input asp-for="Input.Username"
-                       class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition" />
+                       class="w-full px-4 py-2 placeholder:text-slate-400 border border-slate-300 dark:bg-slate-800 text-slate-900 dark:text-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition" />
                 <span asp-validation-for="Input.Username" class="text-xs text-red-600 mt-1 block"></span>
             </div>
 
             <div>
-                <label asp-for="Input.Email" class="block text-sm font-medium text-slate-900 mb-2"></label>
+                <label asp-for="Input.Email" class="block text-sm font-medium text-slate-900 dark:text-slate-300 mb-2"></label>
                 <input asp-for="Input.Email" type="email"
-                       class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition" />
+                       class="w-full px-4 py-2 border placeholder:text-slate-400 border-slate-300 dark:bg-slate-800 text-slate-900 dark:text-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition" />
                 <span asp-validation-for="Input.Email" class="text-xs text-red-600 mt-1 block"></span>
             </div>
 
             <div>
-                <label asp-for="Input.Password" class="block text-sm font-medium text-slate-900 mb-2"></label>
+                <label asp-for="Input.Password" class="block text-sm font-medium text-slate-900 dark:text-slate-300 mb-2"></label>
                 <input asp-for="Input.Password" type="password"
-                       class="w-full px-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition" />
+                       class="w-full px-4 py-2 border placeholder:text-slate-400 border-slate-300 dark:bg-slate-800 text-slate-900 dark:text-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition" />
                 <span asp-validation-for="Input.Password" class="text-xs text-red-600 mt-1 block"></span>
             </div>
 

@@ -48,16 +48,6 @@ namespace Auth.API.Migrations
                         .IsUnique();
 
                     b.ToTable("Authentication");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("ad2b0a41-ca0f-445a-b36e-0dcc1f122b78"),
-                            RefreshToken = "refreshToken",
-                            RefreshTokenExpiryTime = new DateTime(2026, 1, 7, 13, 55, 17, 409, DateTimeKind.Utc).AddTicks(3038),
-                            Role = "User",
-                            UserId = new Guid("76953481-9f77-4a6a-b867-da9e1f93a486")
-                        });
                 });
 
             modelBuilder.Entity("Auth.API.Entities.Conversation", b =>
@@ -197,16 +187,6 @@ namespace Auth.API.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Posts");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("b83957bf-91eb-49bf-9fec-a787dba86157"),
-                            Content = "This is the content",
-                            Description = "First Post",
-                            Title = "Hello World",
-                            UserId = new Guid("76953481-9f77-4a6a-b867-da9e1f93a486")
-                        });
                 });
 
             modelBuilder.Entity("Auth.API.Entities.User", b =>
@@ -216,11 +196,9 @@ namespace Auth.API.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Avatar")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Bio")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Email")
@@ -246,19 +224,31 @@ namespace Auth.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+                });
 
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("76953481-9f77-4a6a-b867-da9e1f93a486"),
-                            Avatar = "default-avatar.png",
-                            Bio = "Software Developer",
-                            Email = "user@gmail.com",
-                            FirstName = "",
-                            LastName = "",
-                            Password = "password123",
-                            Username = "user123"
-                        });
+            modelBuilder.Entity("Auth.API.Entities.UserPreferences", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("EmailNotification")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int>("ProfileVisibility")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserPreferences");
                 });
 
             modelBuilder.Entity("Auth.API.Entities.Authentication", b =>
@@ -340,31 +330,15 @@ namespace Auth.API.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Auth.API.Entities.User", b =>
+            modelBuilder.Entity("Auth.API.Entities.UserPreferences", b =>
                 {
-                    b.OwnsOne("Auth.API.Services.PrefereceDto", "Preferences", b1 =>
-                        {
-                            b1.Property<Guid>("UserId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<bool>("EmailNotification")
-                                .HasMaxLength(10)
-                                .HasColumnType("bit");
-
-                            b1.Property<int>("ProfileVisibility")
-                                .HasMaxLength(10)
-                                .HasColumnType("int");
-
-                            b1.HasKey("UserId");
-
-                            b1.ToTable("Users");
-
-                            b1.WithOwner()
-                                .HasForeignKey("UserId");
-                        });
-
-                    b.Navigation("Preferences")
+                    b.HasOne("Auth.API.Entities.User", "User")
+                        .WithOne("Preferences")
+                        .HasForeignKey("Auth.API.Entities.UserPreferences", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Auth.API.Entities.Conversation", b =>
@@ -379,6 +353,8 @@ namespace Auth.API.Migrations
                     b.Navigation("Authentication");
 
                     b.Navigation("Posts");
+
+                    b.Navigation("Preferences");
                 });
 #pragma warning restore 612, 618
         }

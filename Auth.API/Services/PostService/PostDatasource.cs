@@ -1,6 +1,7 @@
 ﻿    using Auth.API.Data;
     using Auth.API.Entities;
 using Auth.API.ErrorHandling.Exceptions;
+using Auth.API.Services.AuthService.Dtos;
 using Microsoft.AspNetCore.Http;
     using Microsoft.EntityFrameworkCore;
 
@@ -64,55 +65,55 @@ using Microsoft.AspNetCore.Http;
             return await _dbContext.Posts.FindAsync(postId);
             }
 
-        public async Task<PaginatedResult<Post>> GetAllPostsAsync(int pageNumber, int pageSize)
-        {
-            var query = _dbContext.Posts.AsQueryable();
-
-            var totalCount = await query.CountAsync();
-
-            var posts = await query
-                .Include(p => p.User)
-                .OrderByDescending(p => p.Id)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            return new PaginatedResult<Post>
+            public async Task<PaginatedResult<Post>> GetAllPostsAsync(int pageNumber, int pageSize)
             {
-                Items = posts,
-                PageNumber = pageNumber,
-                PageSize = pageSize,
-                TotalCount = totalCount
-            };
-        }
+                var query = _dbContext.Posts.AsQueryable();
 
+                var totalCount = await query.CountAsync();
 
-        // UPDATE
-        public async Task<Post?> UpdatePostAsync(UpdatePostDto updatedPost)
-        {
-            if (!Guid.TryParse(updatedPost.Id, out var postId))
-            {
-                return null; 
+                var posts = await query
+                    .Include(p => p.User)
+                    .OrderByDescending(p => p.Id)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                return new PaginatedResult<Post>
+                {
+                    Items = posts,
+                    PageNumber = pageNumber,
+                    PageSize = pageSize,
+                    TotalCount = totalCount
+                };
             }
 
-            var post = await _dbContext.Posts.FindAsync(postId);
-            if (post == null) return null;
 
-            if (!string.IsNullOrWhiteSpace(updatedPost.Title))
-                post.Title = updatedPost.Title;
+            // UPDATE
+            public async Task<Post?> UpdatePostAsync(UpdatePostDto updatedPost)
+            {
+                if (!Guid.TryParse(updatedPost.Id, out var postId))
+                {
+                    return null; 
+                }
 
-            if (!string.IsNullOrWhiteSpace(updatedPost.Content))
-                post.Content = updatedPost.Content;
+                var post = await _dbContext.Posts.FindAsync(postId);
+                if (post == null) return null;
 
-            if (!string.IsNullOrWhiteSpace(updatedPost.Description))
-                post.Description = updatedPost.Description;
+                if (!string.IsNullOrWhiteSpace(updatedPost.Title))
+                    post.Title = updatedPost.Title;
 
-            await _dbContext.SaveChangesAsync();
-            return post;
-        }
+                if (!string.IsNullOrWhiteSpace(updatedPost.Content))
+                    post.Content = updatedPost.Content;
 
-        // DELETE
-        public async Task<bool> DeletePostAsync(string id)
+                if (!string.IsNullOrWhiteSpace(updatedPost.Description))
+                    post.Description = updatedPost.Description;
+
+                await _dbContext.SaveChangesAsync();
+                return post;
+            }
+
+            // DELETE
+            public async Task<bool> DeletePostAsync(string id)
             {
                 var post = await _dbContext.Posts.FirstOrDefaultAsync(u=>u.Id.ToString() == id);
                 if (post == null) return false;

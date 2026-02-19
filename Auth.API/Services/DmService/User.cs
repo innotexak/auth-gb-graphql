@@ -1,4 +1,6 @@
-﻿namespace Auth.API.Services.DmService
+﻿using Auth.API.Services.AuthService.Dtos;
+
+namespace Auth.API.Services.DmService
 {
     public class User
     {
